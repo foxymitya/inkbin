@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/logo.svg" alt="Inkbin" width="320" />
+  <img src="docs/assets/logo.png" alt="Inkbin" width="280" />
 </p>
 
 <h3 align="center">Минималистичный, сверхбыстрый self-hosted движок для личного блогинга на Go</h3>
