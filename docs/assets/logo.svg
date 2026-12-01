@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 250" width="420" height="250" role="img" aria-label="Inkbin logo">
+  <defs>
+    <linearGradient id="inkGrad" x1="0%" y1="60%" x2="100%" y2="20%">
+      <stop offset="0%" stop-color="#2563FF"/>
+      <stop offset="55%" stop-color="#1E88E5"/>
+      <stop offset="100%" stop-color="#17C3B2"/>
+    </linearGradient>
+    <linearGradient id="wordInkGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2B6BFF"/>
+      <stop offset="100%" stop-color="#1D4ED8"/>
+    </linearGradient>
+    <linearGradient id="wordBinGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1DD3B0"/>
+      <stop offset="100%" stop-color="#14B8A6"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Emblem: Ink-splash Gopher dissolving into pixels -->
+  <g transform="translate(10, 6)">
+    <!-- Floating ink droplets -->
+    <circle cx="204" cy="22" r="4.5" fill="#2563FF"/>
+    <ellipse cx="145" cy="40" rx="3.2" ry="4.8" transform="rotate(-25 145 40)" fill="#2563FF"/>
+    <circle cx="256" cy="24" r="3" fill="#17C3B2"/>
+
+    <!-- Outer ink splash ring/crescent -->
+    <path d="M180 28
+             C188 18, 200 18, 198 30
+             C196 38, 206 42, 218 33
+             C230 24, 246 27, 244 40
+             C242 50, 228 54, 234 65
+             C240 76, 240 105, 224 123
+             C206 142, 174 146, 150 132
+             C124 117, 114 84, 126 56
+             C136 33, 162 28, 176 34
+             C177 31, 178 29, 180 28 Z"
+          fill="url(#inkGrad)"/>
+
+    <!-- Inner deep-navy gopher silhouette -->
+    <path d="M160 44
+             C167 37, 178 39, 182 47
+             C192 43, 206 45, 215 53
+             C226 63, 230 78, 228 96
+             C226 113, 214 126, 196 131
+             C174 137, 149 127, 139 107
+             C131 91, 133 70, 142 58
+             C138 51, 144 42, 152 46
+             C155 45, 158 44, 160 44 Z"
+          fill="#1D1B54"/>
+
+    <!-- Cute gopher face -->
+    <!-- Left eye -->
+    <circle cx="168" cy="84" r="10.5" fill="#2CB9D6"/>
+    <circle cx="169.5" cy="84" r="4" fill="#1D1B54"/>
+    <circle cx="171" cy="82" r="1.4" fill="#E0F7FA"/>
+
+    <!-- Right eye -->
+    <circle cx="196" cy="83" r="10" fill="#2CB9D6"/>
+    <circle cx="194.5" cy="83" r="3.8" fill="#1D1B54"/>
+    <circle cx="196" cy="81" r="1.3" fill="#E0F7FA"/>
+
+    <!-- Snout & buck teeth -->
+    <ellipse cx="182" cy="95" rx="6.5" ry="4" fill="#2CB9D6"/>
+    <ellipse cx="182" cy="93.5" rx="3" ry="2" fill="#1D1B54"/>
+    <rect x="178.5" y="98" width="3.2" height="5.5" rx="1.2" fill="#E2F8F5"/>
+    <rect x="182.3" y="98" width="3.2" height="5.5" rx="1.2" fill="#E2F8F5"/>
+
+    <!-- Pixel dissolution on the right ("bin") -->
+    <g shape-rendering="crispEdges">
+      <!-- Column 1 (transition from body) -->
+      <rect x="218" y="62" width="11" height="11" fill="#156F85"/>
+      <rect x="218" y="84" width="11" height="11" fill="#1D1B54"/>
+      <rect x="218" y="95" width="11" height="11" fill="#158A9B"/>
+      <rect x="218" y="106" width="11" height="11" fill="#1D1B54"/>
+      <rect x="218" y="117" width="11" height="11" fill="#17B8A8"/>
+
+      <!-- Column 2 -->
+      <rect x="229" y="51" width="11" height="11" fill="#17B8A8"/>
+      <rect x="229" y="73" width="11" height="11" fill="#158A9B"/>
+      <rect x="229" y="84" width="11" height="11" fill="#17C3B2"/>
+      <rect x="229" y="106" width="11" height="11" fill="#157A8C"/>
+      <rect x="229" y="117" width="11" height="11" fill="#1D1B54"/>
+      <rect x="229" y="128" width="11" height="11" fill="#17C3B2"/>
+
+      <!-- Column 3 -->
+      <rect x="240" y="62" width="11" height="11" fill="#17C3B2"/>
+      <rect x="240" y="73" width="11" height="11" fill="#1D1B54"/>
+      <rect x="240" y="95" width="11" height="11" fill="#17C3B2"/>
+      <rect x="240" y="106" width="11" height="11" fill="#1DD3B0"/>
+      <rect x="240" y="128" width="11" height="11" fill="#157A8C"/>
+
+      <!-- Column 4 (bright highlights) -->
+      <rect x="251" y="51" width="11" height="11" fill="#158A9B"/>
+      <rect x="251" y="73" width="11" height="11" fill="#17C3B2"/>
+      <rect x="251" y="84" width="11" height="11" fill="#FFFFFF" stroke="#17C3B2" stroke-width="0.9"/>
+      <rect x="251" y="117" width="11" height="11" fill="#17C3B2"/>
+
+      <!-- Column 5 (far pixels) -->
+      <rect x="262" y="40" width="11" height="11" fill="#17C3B2"/>
+      <rect x="262" y="73" width="11" height="11" fill="#FFFFFF" stroke="#17C3B2" stroke-width="0.9"/>
+      <rect x="262" y="84" width="11" height="11" fill="#FFFFFF" stroke="#17C3B2" stroke-width="0.9"/>
+      <rect x="262" y="106" width="11" height="11" fill="#158A9B"/>
+      <rect x="273" y="84" width="11" height="11" fill="#FFFFFF" stroke="#17C3B2" stroke-width="0.9"/>
+    </g>
+  </g>
+
+  <!-- Wordmark: "Ink" (organic ink) + "bin" (crisp pixel blocks) -->
+  <g transform="translate(0, 8)">
+    <!-- "I" -->
+    <path d="M98 164 C98 158, 110 158, 110 164 L110 212 C110 220, 96 220, 96 212 C96 207, 98 204, 98 198 Z"
+          fill="url(#wordInkGrad)"/>
+
+    <!-- "n" -->
+    <path d="M124 180 C124 175, 134 175, 134 180 L134 184 C139 178, 146 176, 152 178 C161 180, 165 188, 165 198 L165 213 C165 219, 154 219, 154 213 L154 198 C154 191, 150 187, 144 187 C138 187, 134 192, 134 198 L134 213 C134 219, 124 219, 124 213 Z"
+          fill="url(#wordInkGrad)"/>
+
+    <!-- "k" -->
+    <path d="M178 164 C178 158, 189 158, 189 164 L189 194 L203 179 C207 175, 215 181, 210 186 L197 198 L212 211 C217 215, 210 222, 204 217 L189 203 L189 213 C189 219, 178 219, 178 213 Z"
+          fill="url(#wordInkGrad)"/>
+
+    <!-- "b" (pixelated) -->
+    <g fill="url(#wordBinGrad)" shape-rendering="crispEdges">
+      <rect x="226" y="162" width="11" height="56"/>
+      <rect x="237" y="180" width="22" height="10"/>
+      <rect x="255" y="180" width="11" height="38"/>
+      <rect x="237" y="208" width="22" height="10"/>
+    </g>
+
+    <!-- "i" (pixelated with bright dot) -->
+    <g shape-rendering="crispEdges">
+      <rect x="278" y="162" width="11" height="11" fill="#FFFFFF" stroke="#17C3B2" stroke-width="0.9"/>
+      <rect x="278" y="180" width="11" height="38" fill="url(#wordBinGrad)"/>
+    </g>
+
+    <!-- "n" (pixelated with bright top-right highlight) -->
+    <g shape-rendering="crispEdges">
+      <rect x="301" y="180" width="11" height="38" fill="url(#wordBinGrad)"/>
+      <rect x="312" y="180" width="18" height="10" fill="url(#wordBinGrad)"/>
+      <rect x="326" y="180" width="11" height="10" fill="#FFFFFF" stroke="#17C3B2" stroke-width="0.9"/>
+      <rect x="326" y="190" width="11" height="28" fill="url(#wordBinGrad)"/>
+    </g>
+  </g>
+</svg>

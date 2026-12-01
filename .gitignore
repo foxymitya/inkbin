@@ -1,0 +1,35 @@
+# Compiled binaries & build artifacts
+/inkbin
+/inkbin.exe
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+dist/
+build/
+
+# Inkbin runtime data (SQLite DB, uploads, OG cache, TLS certs)
+data/
+*.db
+*.db-wal
+*.db-shm
+
+# Local user overrides during development (keep embedded assets in embedfs/)
+/themes/
+/plugins/
+/lang/
+
+# Environment & secrets
+.env
+.env.local
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
