@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="{{ .Locale }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ .BlogTitle }}</title>
+  <style>
+    :root { color-scheme: light dark; --bg: #fafaf9; --fg: #1c1917; --muted: #57534e; --accent: #225bff; --border: #e7e5e4; }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #141517; --fg: #f5f5f4; --muted: #a8a29e; --accent: #4c8dff; --border: #292524; }
+    }
+    body { margin: 0; font: 18px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--fg); }
+    main { max-width: 680px; margin: 4rem auto; padding: 0 1.25rem; }
+    header { border-bottom: 1px solid var(--border); padding-bottom: 1.5rem; margin-bottom: 2.5rem; }
+    h1 { margin: 0 0 .5rem; font-size: 2rem; letter-spacing: -0.02em; }
+    .desc { margin: 0; color: var(--muted); }
+    .empty { color: var(--muted); padding: 2rem 0; }
+    footer { margin-top: 4rem; padding-top: 1.5rem; border-top: 1px solid var(--border); font-size: .875rem; color: var(--muted); display: flex; justify-content: space-between; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>{{ .BlogTitle }}</h1>
+      {{ if .BlogDescription }}<p class="desc">{{ .BlogDescription }}</p>{{ end }}
+    </header>
+    <section class="empty">
+      <p>{{ t "theme.empty_blog" }}</p>
+    </section>
+    <footer>
+      <span>{{ t "theme.powered_by" }}</span>
+      <a href="/admin">{{ t "theme.admin" }}</a>
+    </footer>
+  </main>
+</body>
+</html>

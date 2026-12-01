@@ -1,0 +1,162 @@
+package server
+
+import (
+	"bytes"
+	"context"
+	"fmt"
+	"html/template"
+	"io/fs"
+	"log/slog"
+	"net/http"
+	"time"
+
+	"github.com/foxymitya/inkbin/internal/assets"
+	"github.com/foxymitya/inkbin/internal/config"
+	"github.com/foxymitya/inkbin/internal/i18n"
+	"github.com/foxymitya/inkbin/internal/store"
+)
+
+const (
+	sessionCookieName = "inkbin_session"
+	csrfCookieName    = "inkbin_csrf"
+	sessionDuration   = 14 * 24 * time.Hour
+)
+
+// Server wires together HTTP routing, templates, assets, i18n, and storage.
+type Server struct {
+	cfg    config.Config
+	store  *store.Store
+	assets *assets.Manager
+	i18n   *i18n.Bundle
+	logger *slog.Logger
+	mux    *http.ServeMux
+}
+
+// New constructs a configured Inkbin HTTP Server.
+func New(cfg config.Config, st *store.Store, am *assets.Manager, bundle *i18n.Bundle, logger *slog.Logger) *Server {
+	if logger == nil {
+		logger = slog.Default()
+	}
+	s := &Server{
+		cfg:    cfg,
+		store:  st,
+		assets: am,
+		i18n:   bundle,
+		logger: logger,
+		mux:    http.NewServeMux(),
+	}
+	s.registerRoutes()
+	return s
+}
+
+func (s *Server) registerRoutes() {
+	// Health check
+	s.mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write([]byte("ok"))
+	})
+
+	// Admin static assets
+	adminStatic, err := fs.Sub(s.assets.Admin, "static")
+	if err == nil {
+		s.mux.Handle("GET /admin/static/", http.StripPrefix("/admin/static/", http.FileServerFS(adminStatic)))
+	}
+
+	// Setup wizard
+	s.mux.HandleFunc("GET /setup", s.handleSetupGet)
+	s.mux.HandleFunc("POST /setup", s.handleSetupPost)
+
+	// Admin auth
+	s.mux.HandleFunc("GET /admin/login", s.handleLoginGet)
+	s.mux.HandleFunc("POST /admin/login", s.handleLoginPost)
+	s.mux.HandleFunc("POST /admin/logout", s.requireAuth(s.requireSessionCSRF(s.handleLogoutPost)))
+
+	// Admin dashboard
+	s.mux.HandleFunc("GET /admin", s.requireAuth(s.handleAdminDashboard))
+	s.mux.HandleFunc("GET /admin/", s.requireAuth(s.handleAdminDashboard))
+
+	// Public home
+	s.mux.HandleFunc("GET /{$}", s.handleHome)
+}
+
+// Handler returns the root HTTP handler wrapped with global middleware.
+func (s *Server) Handler() http.Handler {
+	var h http.Handler = s.mux
+	h = s.setupGuardMiddleware(h)
+	h = s.securityHeadersMiddleware(h)
+	h = s.recoveryMiddleware(h)
+	return h
+}
+
+// ListenAndServe starts the HTTP server and gracefully shuts down when ctx is cancelled.
+func (s *Server) ListenAndServe(ctx context.Context) error {
+	httpSrv := &http.Server{
+		Addr:              s.cfg.Addr,
+		Handler:           s.Handler(),
+		ReadHeaderTimeout: 5 * time.Second,
+		ReadTimeout:       15 * time.Second,
+		WriteTimeout:      30 * time.Second,
+		IdleTimeout:       60 * time.Second,
+	}
+
+	errCh := make(chan error, 1)
+	go func() {
+		s.logger.Info("inkbin server starting", "addr", s.cfg.Addr)
+		if err := httpSrv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+			errCh <- err
+		}
+		close(errCh)
+	}()
+
+	select {
+	case err := <-errCh:
+		return fmt.Errorf("http server error: %w", err)
+	case <-ctx.Done():
+		s.logger.Info("shutting down inkbin server")
+		shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		if err := httpSrv.Shutdown(shutdownCtx); err != nil {
+			return fmt.Errorf("graceful shutdown: %w", err)
+		}
+		return nil
+	}
+}
+
+func (s *Server) activeLocale(ctx context.Context) string {
+	loc, err := s.store.GetSetting(ctx, store.SettingLocale)
+	if err == nil && s.i18n.HasLocale(loc) {
+		return loc
+	}
+	return i18n.DefaultLocale
+}
+
+func (s *Server) renderTemplate(w http.ResponseWriter, fsys fs.FS, tmplPath, locale string, status int, data any) {
+	raw, err := fs.ReadFile(fsys, tmplPath)
+	if err != nil {
+		s.logger.Error("read template failed", "path", tmplPath, "err", err)
+		http.Error(w, s.i18n.T(locale, "errors.internal"), http.StatusInternalServerError)
+		return
+	}
+
+	t, err := template.New(tmplPath).Funcs(template.FuncMap{
+		"t": func(key string, args ...any) string {
+			return s.i18n.T(locale, key, args...)
+		},
+	}).Parse(string(raw))
+	if err != nil {
+		s.logger.Error("parse template failed", "path", tmplPath, "err", err)
+		http.Error(w, s.i18n.T(locale, "errors.internal"), http.StatusInternalServerError)
+		return
+	}
+
+	var buf bytes.Buffer
+	if err := t.Execute(&buf, data); err != nil {
+		s.logger.Error("execute template failed", "path", tmplPath, "err", err)
+		http.Error(w, s.i18n.T(locale, "errors.internal"), http.StatusInternalServerError)
+		return
+	}
+
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	w.WriteHeader(status)
+	_, _ = w.Write(buf.Bytes())
+}

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="{{ .Locale }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ t "setup.title" }}</title>
+  <link rel="stylesheet" href="/admin/static/admin.css">
+</head>
+<body>
+  <div class="center-wrap">
+    <div class="card">
+      <div class="brand">Inkbin</div>
+      <div class="step-badge">{{ t "setup.step_indicator" .Step 3 }}</div>
+
+      {{ if .Error }}
+        <div class="alert">{{ .Error }}</div>
+      {{ end }}
+
+      {{ if eq .Step 1 }}
+        <h1>{{ t "setup.step1.title" }}</h1>
+        <p class="subtitle">{{ t "setup.step1.desc" }}</p>
+        <form method="post" action="/setup?step=1">
+          <input type="hidden" name="csrf_token" value="{{ .CSRFToken }}">
+          <div class="field">
+            <label for="locale">{{ t "setup.step1.language_label" }}</label>
+            <select id="locale" name="locale">
+              {{ range .Locales }}
+                <option value="{{ .Code }}" {{ if eq .Code $.Locale }}selected{{ end }}>{{ .Name }} ({{ .Code }})</option>
+              {{ end }}
+            </select>
+          </div>
+          <div class="actions">
+            <button type="submit" class="btn btn-primary btn-full">{{ t "common.next" }}</button>
+          </div>
+        </form>
+      {{ else if eq .Step 2 }}
+        <h1>{{ t "setup.step2.title" }}</h1>
+        <p class="subtitle">{{ t "setup.step2.desc" }}</p>
+        <form method="post" action="/setup?step=2">
+          <input type="hidden" name="csrf_token" value="{{ .CSRFToken }}">
+          <div class="field">
+            <label for="username">{{ t "setup.step2.username" }}</label>
+            <input id="username" name="username" type="text" value="{{ .Username }}" required autocomplete="username">
+          </div>
+          <div class="field">
+            <label for="email">{{ t "setup.step2.email" }}</label>
+            <input id="email" name="email" type="email" value="{{ .Email }}" required autocomplete="email">
+          </div>
+          <div class="field">
+            <label for="display_name">{{ t "setup.step2.display_name" }}</label>
+            <input id="display_name" name="display_name" type="text" value="{{ .DisplayName }}" autocomplete="name">
+          </div>
+          <div class="field">
+            <label for="password">{{ t "setup.step2.password" }}</label>
+            <input id="password" name="password" type="password" minlength="8" required autocomplete="new-password">
+            <div class="hint">{{ t "setup.step2.password_hint" }}</div>
+          </div>
+          <div class="field">
+            <label for="password_confirm">{{ t "setup.step2.password_confirm" }}</label>
+            <input id="password_confirm" name="password_confirm" type="password" minlength="8" required autocomplete="new-password">
+          </div>
+          <div class="actions">
+            <a href="/setup?step=1" class="btn btn-secondary">{{ t "common.back" }}</a>
+            <button type="submit" class="btn btn-primary">{{ t "common.next" }}</button>
+          </div>
+        </form>
+      {{ else }}
+        <h1>{{ t "setup.step3.title" }}</h1>
+        <p class="subtitle">{{ t "setup.step3.desc" }}</p>
+        <form method="post" action="/setup?step=3">
+          <input type="hidden" name="csrf_token" value="{{ .CSRFToken }}">
+          <div class="field">
+            <label for="blog_title">{{ t "setup.step3.blog_title" }}</label>
+            <input id="blog_title" name="blog_title" type="text" value="{{ .BlogTitle }}" placeholder="{{ t "setup.step3.blog_title_placeholder" }}" required>
+          </div>
+          <div class="field">
+            <label for="blog_description">{{ t "setup.step3.blog_description" }}</label>
+            <input id="blog_description" name="blog_description" type="text" value="{{ .BlogDescription }}" placeholder="{{ t "setup.step3.blog_description_placeholder" }}">
+          </div>
+          <div class="field">
+            <label for="blog_url">{{ t "setup.step3.blog_url" }}</label>
+            <input id="blog_url" name="blog_url" type="url" value="{{ .BlogURL }}" placeholder="{{ t "setup.step3.blog_url_placeholder" }}" required>
+          </div>
+          <div class="actions">
+            <button type="submit" class="btn btn-primary btn-full">{{ t "common.finish" }}</button>
+          </div>
+        </form>
+      {{ end }}
+    </div>
+  </div>
+</body>
+</html>

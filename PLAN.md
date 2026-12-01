@@ -209,14 +209,14 @@ END;
 ### Этап 1: Каркас, Zero-Config БД, OverlayFS, i18n и мастер настройки (`/setup`)
 *Цель: `./inkbin` запускается из пустой директории, создает `data/inkbin.db`, открывает пошаговый мастер настройки на выбранном языке и создает админа.*
 
-- [ ] Инициализация `go.mod`, базовая структура каталогов, `cmd/inkbin/main.go` (флаги `--addr`, `--data`, `--domain`, подкоманды `serve`, `i18n check`, `version`).
-- [ ] Слой `internal/store`: подключение `modernc.org/sqlite` (WAL, PRAGMA), встроенный раннер миграций, `001_init.sql`.
-- [ ] Слой `internal/assets`: `embedfs` (`go:embed`) + `OverlayFS` с приоритетом локальных `themes/`, `lang/`, `plugins/`.
-- [ ] Слой `internal/i18n`: загрузка `en.json` и `ru.json`, хелпер для шаблонов, CLI-команда `./inkbin i18n check`.
-- [ ] Слой `internal/auth`: хеширование паролей (`argon2id`/`bcrypt`), сессии в SQLite, CSRF-middleware.
-- [ ] HTTP-сервер с graceful shutdown и setup-guard middleware (редирект на `/setup`, если `setup_completed != 1`).
-- [ ] Веб-интерфейс мастера настройки `/setup` (выбор языка -> создание админа -> название и URL блога) + вход/выход `/admin/login`.
-- [ ] **Тестирование и стабилизация:** unit-тесты для миграций, `OverlayFS`, `i18n check`, `auth` и HTTP-флоу `/setup` -> `/admin/login`; проверка `CGO_ENABLED=0 go build` и `go test -race ./...`.
+- [x] Инициализация `go.mod`, базовая структура каталогов, `cmd/inkbin/main.go` (флаги `--addr`, `--data`, `--domain`, подкоманды `serve`, `i18n check`, `version`).
+- [x] Слой `internal/store`: подключение `modernc.org/sqlite` (WAL, PRAGMA), встроенный раннер миграций, `001_init.sql`.
+- [x] Слой `internal/assets`: `embedfs` (`go:embed`) + `OverlayFS` с приоритетом локальных `themes/`, `lang/`, `plugins/`.
+- [x] Слой `internal/i18n`: загрузка `en.json` и `ru.json`, хелпер для шаблонов, CLI-команда `./inkbin i18n check`.
+- [x] Слой `internal/auth`: хеширование паролей (`argon2id`/`bcrypt`), сессии в SQLite, CSRF-middleware.
+- [x] HTTP-сервер с graceful shutdown и setup-guard middleware (редирект на `/setup`, если `setup_completed != 1`).
+- [x] Веб-интерфейс мастера настройки `/setup` (выбор языка -> создание админа -> название и URL блога) + вход/выход `/admin/login`.
+- [x] **Тестирование и стабилизация:** unit-тесты для миграций, `OverlayFS`, `i18n check`, `auth` и HTTP-флоу `/setup` -> `/admin/login`; проверка `CGO_ENABLED=0 go build` и `go test -race ./...`.
 
 ### Этап 2: Типографика, расширенный Markdown и ядро контента
 *Цель: посты рендерятся с безупречной типографикой (RU/EN), сносками/заметками на полях, врезками и подсветкой кода.*
