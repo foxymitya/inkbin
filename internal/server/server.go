@@ -75,8 +75,20 @@ func (s *Server) registerRoutes() {
 	s.mux.HandleFunc("GET /admin", s.requireAuth(s.handleAdminDashboard))
 	s.mux.HandleFunc("GET /admin/", s.requireAuth(s.handleAdminDashboard))
 
-	// Public home
+	// Public theme static assets
+	s.mux.HandleFunc("GET /theme/static/", s.handleThemeStatic)
+
+	// Public feeds & SEO
+	s.mux.HandleFunc("GET /rss.xml", s.handleRSS)
+	s.mux.HandleFunc("GET /feed.json", s.handleJSONFeed)
+	s.mux.HandleFunc("GET /sitemap.xml", s.handleSitemap)
+	s.mux.HandleFunc("GET /robots.txt", s.handleRobots)
+
+	// Public blog pages
 	s.mux.HandleFunc("GET /{$}", s.handleHome)
+	s.mux.HandleFunc("GET /tag/{slug}", s.handleTag)
+	s.mux.HandleFunc("GET /search", s.handleSearch)
+	s.mux.HandleFunc("GET /{slug}", s.handlePostOrPage)
 }
 
 // Handler returns the root HTTP handler wrapped with global middleware.

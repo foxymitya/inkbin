@@ -1,0 +1,27 @@
+{{ define "content" -}}
+<article class="article">
+  <header class="article-header">
+    <h1>{{ .Post.Title }}</h1>
+    <div class="post-meta">
+      {{ if .Post.PublishedAt }}<time datetime="{{ formatDateISO .Post.PublishedAt }}">{{ formatDate .Post.PublishedAt }}</time>{{ end }}
+      <span>·</span>
+      <span>{{ t "theme.min_read" .Post.ReadingTime }}</span>
+    </div>
+    {{ if .Post.Tags }}
+      <div class="tag-list">
+        {{ range .Post.Tags }}
+          <a class="tag-pill" href="/tag/{{ .Slug }}">#{{ .Name }}</a>
+        {{ end }}
+      </div>
+    {{ end }}
+  </header>
+
+  <div class="prose">
+    {{ safeHTML .Post.BodyHTML }}
+  </div>
+</article>
+
+<p style="margin-top: 2.5rem;">
+  <a href="/">← {{ t "theme.back_home" }}</a>
+</p>
+{{- end }}

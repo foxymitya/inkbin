@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.0.3] - 2026-12-14
+
+### Added
+- Default typography-first theme (`embedfs/themes/default`): responsive layout with light/dark mode (`prefers-color-scheme`), pure-CSS desktop margin sidenotes (and mobile tap-to-toggle), callout styling, Chroma syntax highlighting CSS, and localized templates (`layout.html`, `index.html`, `post.html`, `page.html`, `tag.html`, `search.html`, `404.html`).
+- Public blog handlers (`internal/server/handlers_public.go`): paginated home feed with pinned posts (`/?page=N`), single post (`/{slug}`) and static pages (`/about`, `/projects`), tag archive (`/tag/{slug}`), FTS5 full-text search (`/search?q=...`) with `<mark>` snippets, custom localized 404 page, and dynamic `/theme/static/` asset serving via `OverlayFS`.
+- Feeds and SEO (`internal/feeds`): RSS 2.0 (`/rss.xml`), JSON Feed 1.1 (`/feed.json`), `sitemap.xml`, and `robots.txt` with weak `ETag` and `304 Not Modified` caching.
+- Full `theme.*` localization keys in `en.json` and `ru.json`.
+- Unit and HTTP integration tests for all public routes, feeds, ETag caching, and local `./themes/default/` overrides.
+
 ## [0.0.2] - 2026-12-14
 
 ### Added

@@ -1,0 +1,43 @@
+{{ define "content" -}}
+<h1 class="page-heading">{{ t "theme.tag_heading" .TagName }}</h1>
+
+{{ if .Posts }}
+  <div class="post-list">
+    {{ range .Posts }}
+      <article class="post-card">
+        <h2><a href="/{{ .Slug }}">{{ .Title }}</a></h2>
+        <div class="post-meta">
+          {{ if .PublishedAt }}<time datetime="{{ formatDateISO .PublishedAt }}">{{ formatDate .PublishedAt }}</time>{{ end }}
+          <span>·</span>
+          <span>{{ t "theme.min_read" .ReadingTime }}</span>
+        </div>
+        {{ if .Excerpt }}
+          <p class="post-excerpt">{{ .Excerpt }}</p>
+        {{ end }}
+      </article>
+    {{ end }}
+  </div>
+
+  {{ if gt .TotalPages 1 }}
+    <nav class="pagination">
+      <div>
+        {{ if gt .Page 1 }}
+          <a href="/tag/{{ .TagSlug }}?page={{ sub .Page 1 }}">← {{ t "theme.prev_page" }}</a>
+        {{ end }}
+      </div>
+      <span class="pagination-info">{{ t "theme.page_of" .Page .TotalPages }}</span>
+      <div>
+        {{ if lt .Page .TotalPages }}
+          <a href="/tag/{{ .TagSlug }}?page={{ add .Page 1 }}">{{ t "theme.next_page" }} →</a>
+        {{ end }}
+      </div>
+    </nav>
+  {{ end }}
+{{ else }}
+  <p class="empty-state">{{ t "theme.empty_blog" }}</p>
+{{ end }}
+
+<p style="margin-top: 2.5rem;">
+  <a href="/">← {{ t "theme.back_home" }}</a>
+</p>
+{{- end }}

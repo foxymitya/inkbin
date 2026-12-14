@@ -1,0 +1,45 @@
+{{ define "layout" -}}
+<!doctype html>
+<html lang="{{ .Locale }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ if .PageTitle }}{{ .PageTitle }} — {{ end }}{{ .BlogTitle }}</title>
+  {{ if .MetaDescription }}<meta name="description" content="{{ .MetaDescription }}">{{ end }}
+  <link rel="alternate" type="application/rss+xml" title="{{ .BlogTitle }} (RSS)" href="/rss.xml">
+  <link rel="alternate" type="application/feed+json" title="{{ .BlogTitle }} (JSON Feed)" href="/feed.json">
+  <link rel="stylesheet" href="/theme/static/style.css">
+</head>
+<body>
+  <div class="site-shell">
+    <header class="site-header">
+      <div class="site-brand">
+        <a href="/">{{ .BlogTitle }}</a>
+        {{ if .BlogDescription }}<p class="site-tagline">{{ .BlogDescription }}</p>{{ end }}
+      </div>
+      <nav class="site-nav">
+        <a href="/" {{ if eq .ActiveNav "home" }}aria-current="page"{{ end }}>{{ t "theme.home" }}</a>
+        {{ range .NavPages }}
+          <a href="/{{ .Slug }}" {{ if eq $.ActiveNav .Slug }}aria-current="page"{{ end }}>{{ .Title }}</a>
+        {{ end }}
+        <a href="/search" {{ if eq .ActiveNav "search" }}aria-current="page"{{ end }}>{{ t "theme.search" }}</a>
+        <a href="/rss.xml">{{ t "theme.rss" }}</a>
+      </nav>
+    </header>
+
+    <main>
+      {{ template "content" . }}
+    </main>
+
+    <footer class="site-footer">
+      <span>{{ t "theme.powered_by" }}</span>
+      <div class="footer-links">
+        <a href="/rss.xml">{{ t "theme.rss" }}</a>
+        <a href="/feed.json">{{ t "theme.json_feed" }}</a>
+        <a href="/admin">{{ t "theme.admin" }}</a>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>
+{{- end }}

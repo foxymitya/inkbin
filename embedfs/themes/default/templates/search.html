@@ -1,0 +1,31 @@
+{{ define "content" -}}
+<h1 class="page-heading">{{ t "theme.search" }}</h1>
+
+<form class="search-form" method="get" action="/search">
+  <input type="search" name="q" value="{{ .Query }}" placeholder="{{ t "theme.search_placeholder" }}" autofocus>
+  <button type="submit">{{ t "theme.search_submit" }}</button>
+</form>
+
+{{ if .Query }}
+  {{ if .Results }}
+    <p class="post-meta">{{ t "theme.search_results_for" .Query }}</p>
+    <div class="post-list">
+      {{ range .Results }}
+        <article class="post-card">
+          <h2><a href="/{{ .Post.Slug }}">{{ .Post.Title }}</a></h2>
+          <div class="post-meta">
+            {{ if .Post.PublishedAt }}<time datetime="{{ formatDateISO .Post.PublishedAt }}">{{ formatDate .Post.PublishedAt }}</time>{{ end }}
+          </div>
+          {{ if .Snippet }}
+            <p class="post-excerpt">{{ safeHTML .Snippet }}</p>
+          {{ end }}
+        </article>
+      {{ end }}
+    </div>
+  {{ else }}
+    <p class="empty-state">{{ t "theme.search_no_results" .Query }}</p>
+  {{ end }}
+{{ else }}
+  <p class="empty-state">{{ t "theme.search_prompt" }}</p>
+{{ end }}
+{{- end }}
