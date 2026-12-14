@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.0.2] - 2026-12-14
+
+### Added
+- Locale-aware server-side typographer (`internal/typograph`): RU guillemets (`«…»`) with nested quotes (`„…“`), EN curly quotes (`“…”`, `‘…’`) and apostrophes, em/en dashes, numeric ranges, ellipsis, and non-breaking spaces after short prepositions/conjunctions while safely preserving HTML tags, attributes, URLs, and `<code>`/`<pre>`/`<kbd>` blocks.
+- Extended pure-Go Markdown rendering pipeline (`internal/markdown`) powered by `goldmark` + `chroma/v2`: GFM, footnotes, pure-CSS inline sidenotes (`^[note]`), callouts/asides (`> [!NOTE|TIP|WARNING|IMPORTANT|ASIDE]`), syntax highlighting with CSS classes, plain-text extraction for FTS5, reading time estimation, and excerpt generation.
+- Posts, pages, tags, and FTS5 search repository (`internal/store/posts.go`): transactional CRUD, Cyrillic-to-Latin slug transliteration with reserved-route protection, tag listing, scheduled-post publication query, and sanitized SQLite FTS5 `MATCH` search with BM25 ranking and `<mark>` snippets.
+- Comprehensive table-driven unit and integration tests for `typograph`, `markdown`, and `store` FTS5 triggers.
+
 ## [0.0.1] - 2026-12-01
 
 ### Added
