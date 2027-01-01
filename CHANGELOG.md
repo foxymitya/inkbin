@@ -7,13 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.0] - 2027-01-01
+
 ### Added
 - Lightweight plugin loader (`internal/plugins`): injects sorted `./plugins/*.head.html`, `*.footer.html`, and `*.post.html` snippets into public pages without rebuilding.
 - Optional built-in Auto-HTTPS (`golang.org/x/crypto/acme/autocert`) when `--domain` / `INKBIN_DOMAIN` is set, caching Let's Encrypt certificates in `data/certs/` with graceful shutdown of both `:80` and `:443` servers.
 - One-click consistent SQLite hot backup (`POST /admin/backup` via `VACUUM INTO`) exposed in `/admin/settings` with CSRF protection and temporary file cleanup.
 - Automated GitHub Actions release workflow (`.github/workflows/release.yml`) cross-compiling `CGO_ENABLED=0` static binaries for Linux/macOS/Windows (`amd64`/`arm64`) with `SHA256SUMS.txt`.
-- Bilingual (EN + RU) documentation: `README.md` / `README.ru.md`, `docs/i18n.md` / `docs/i18n.ru.md`, `docs/themes.md` / `docs/themes.ru.md`, and `docs/deploy.md` / `docs/deploy.ru.md`.
-- Unit and integration tests for plugins injection and one-click SQLite backup integrity.
+- GitHub Codespaces `.devcontainer/devcontainer.json` for instant live preview.
+- Bilingual (EN + RU) documentation (`README.md` / `README.ru.md`, `docs/i18n*.md`, `docs/themes*.md`, `docs/deploy*.md`) with full EN & RU screenshot galleries in `docs/assets/screenshots/`.
+- Unit and integration tests for plugins injection, one-click SQLite backup integrity, and all security regressions (`B1`–`B5`, `M1`–`M5`).
 
 ### Security & Fixed
 - Escaped SQLite FTS5 search snippets before injecting `<mark>` tags to prevent Stored XSS in `/search` (`B1`).
@@ -22,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added `image.DecodeConfig` dimension and pixel-count caps (10,000px / 40 MP) prior to decoding uploads to prevent decompression-bomb OOM DoS (`B4`).
 - Enforced `http.MaxBytesReader` inside `requireSessionCSRF` before form/multipart parsing (`B5`).
 - Fixed out-of-range page panic on `/tag/{slug}?page=N` (`M1`), removed raw SQL/decoder errors from UI responses (`M2`), added per-IP login rate limiting and bounded Argon2id concurrency with timing equalization (`M3`), disabled directory listing on `/uploads/` and `/theme/static/` (`M4`), validated theme selection and `http`/`https` `blog_url` (`M5`), made OG cache writes atomic (`M6`), added CSP/HSTS headers, periodic expired-session cleanup, and graceful scheduler `WaitGroup` shutdown.
+- Renamed Russian focus-mode button labels (`Фокус` / `Выйти из фокуса`) in `embedfs/lang/ru.json`.
 
 ## [0.0.5] - 2027-01-01
 

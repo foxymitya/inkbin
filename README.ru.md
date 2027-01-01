@@ -29,6 +29,20 @@
 - **Локализация (i18n):** из коробки поддерживает русский (`ru`) и английский (`en`), подхватывает кастомные словари из `./lang/` и проверяет переводы командой `./inkbin i18n check`.
 - **Готов к продакшену:** опциональный Auto-HTTPS (Let's Encrypt через `--domain`), graceful shutdown, RSS 2.0 (`/rss.xml`), JSON Feed 1.1 (`/feed.json`), `sitemap.xml` и `robots.txt`.
 
+### Скриншоты
+
+<p align="center">
+  <img src="docs/assets/screenshots/ru/post-sidenotes.png" alt="Пост Inkbin с заметками на полях, врезкой и подсветкой кода" width="820" />
+</p>
+
+| Главная лента | Режим фокуса в редакторе |
+|---|---|
+| ![Главная лента](docs/assets/screenshots/ru/home.png) | ![Редактор в режиме фокуса](docs/assets/screenshots/ru/editor-zen.png) |
+
+| Мастер первичной настройки `/setup` | Автогенерируемая OpenGraph-карточка (1200×630) |
+|---|---|
+| ![Мастер настройки](docs/assets/screenshots/ru/setup.png) | ![OpenGraph-превью](docs/assets/screenshots/ru/og-preview.png) |
+
 ### Быстрый старт
 
 ```bash

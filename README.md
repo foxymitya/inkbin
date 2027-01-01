@@ -29,6 +29,20 @@
 - **Built-in Localization (i18n):** ships with English (`en`) and Russian (`ru`) out of the box, supports custom locales via `./lang/`, and includes `./inkbin i18n check`.
 - **Production-Ready:** optional Auto-HTTPS via Let's Encrypt (`--domain`), graceful shutdown, RSS 2.0 (`/rss.xml`), JSON Feed 1.1 (`/feed.json`), `sitemap.xml`, and `robots.txt`.
 
+### Screenshots
+
+<p align="center">
+  <img src="docs/assets/screenshots/en/post-sidenotes.png" alt="Inkbin post with margin sidenotes, callouts, and syntax highlighting" width="820" />
+</p>
+
+| Home feed | Distraction-free Zen editor |
+|---|---|
+| ![Home feed](docs/assets/screenshots/en/home.png) | ![Zen editor](docs/assets/screenshots/en/editor-zen.png) |
+
+| Zero-Config setup wizard | Auto-generated OpenGraph card (1200×630) |
+|---|---|
+| ![Setup wizard](docs/assets/screenshots/en/setup.png) | ![OpenGraph preview](docs/assets/screenshots/en/og-preview.png) |
+
 ### Quick Start
 
 ```bash
