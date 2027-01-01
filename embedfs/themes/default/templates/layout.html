@@ -23,6 +23,7 @@
   <link rel="alternate" type="application/rss+xml" title="{{ .BlogTitle }} (RSS)" href="/rss.xml">
   <link rel="alternate" type="application/feed+json" title="{{ .BlogTitle }} (JSON Feed)" href="/feed.json">
   <link rel="stylesheet" href="/theme/static/style.css">
+  {{ .Plugins.Head }}
 </head>
 <body>
   <div class="site-shell">
@@ -54,6 +55,7 @@
       </div>
     </footer>
   </div>
+  {{ .Plugins.Footer }}
 </body>
 </html>
 {{- end }}

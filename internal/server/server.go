@@ -3,12 +3,16 @@ package server
 import (
 	"bytes"
 	"context"
+	"crypto/tls"
 	"fmt"
 	"html/template"
 	"io/fs"
 	"log/slog"
 	"net/http"
+	"os"
 	"time"
+
+	"golang.org/x/crypto/acme/autocert"
 
 	"github.com/foxymitya/inkbin/internal/assets"
 	"github.com/foxymitya/inkbin/internal/config"
@@ -99,6 +103,7 @@ func (s *Server) registerRoutes() {
 	s.mux.HandleFunc("POST /admin/media/{id}/delete", s.requireAuth(s.requireSessionCSRF(s.handleAdminMediaDelete)))
 	s.mux.HandleFunc("GET /admin/settings", s.requireAuth(s.handleAdminSettingsGet))
 	s.mux.HandleFunc("POST /admin/settings", s.requireAuth(s.requireSessionCSRF(s.handleAdminSettingsPost)))
+	s.mux.HandleFunc("POST /admin/backup", s.requireAuth(s.requireSessionCSRF(s.handleAdminBackup)))
 
 	// Public uploads & OpenGraph images
 	s.mux.HandleFunc("GET /uploads/", s.handleUploadsStatic)
@@ -129,8 +134,13 @@ func (s *Server) Handler() http.Handler {
 	return h
 }
 
-// ListenAndServe starts the HTTP server and gracefully shuts down when ctx is cancelled.
+// ListenAndServe starts the HTTP (or Auto-HTTPS when cfg.Domain is set) server
+// and gracefully shuts down when ctx is cancelled.
 func (s *Server) ListenAndServe(ctx context.Context) error {
+	if s.cfg.Domain != "" {
+		return s.listenAndServeAutoHTTPS(ctx)
+	}
+
 	httpSrv := &http.Server{
 		Addr:              s.cfg.Addr,
 		Handler:           s.Handler(),
@@ -158,6 +168,69 @@ func (s *Server) ListenAndServe(ctx context.Context) error {
 		defer cancel()
 		if err := httpSrv.Shutdown(shutdownCtx); err != nil {
 			return fmt.Errorf("graceful shutdown: %w", err)
+		}
+		return nil
+	}
+}
+
+func (s *Server) listenAndServeAutoHTTPS(ctx context.Context) error {
+	if err := os.MkdirAll(s.cfg.CertsDir(), 0o700); err != nil {
+		return fmt.Errorf("create certs dir: %w", err)
+	}
+
+	mgr := &autocert.Manager{
+		Prompt:     autocert.AcceptTOS,
+		HostPolicy: autocert.HostWhitelist(s.cfg.Domain),
+		Cache:      autocert.DirCache(s.cfg.CertsDir()),
+	}
+
+	httpRedirectSrv := &http.Server{
+		Addr:              ":80",
+		Handler:           mgr.HTTPHandler(nil),
+		ReadHeaderTimeout: 5 * time.Second,
+		ReadTimeout:       10 * time.Second,
+		WriteTimeout:      10 * time.Second,
+		IdleTimeout:       30 * time.Second,
+	}
+
+	httpsSrv := &http.Server{
+		Addr:              ":443",
+		Handler:           s.Handler(),
+		TLSConfig:         &tls.Config{GetCertificate: mgr.GetCertificate, MinVersion: tls.VersionTLS12},
+		ReadHeaderTimeout: 5 * time.Second,
+		ReadTimeout:       15 * time.Second,
+		WriteTimeout:      30 * time.Second,
+		IdleTimeout:       60 * time.Second,
+	}
+
+	errCh := make(chan error, 2)
+	go func() {
+		s.logger.Info("inkbin ACME HTTP redirect server starting", "addr", ":80", "domain", s.cfg.Domain)
+		if err := httpRedirectSrv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+			errCh <- fmt.Errorf("http redirect server: %w", err)
+		}
+	}()
+	go func() {
+		s.logger.Info("inkbin Auto-HTTPS server starting", "addr", ":443", "domain", s.cfg.Domain)
+		if err := httpsSrv.ListenAndServeTLS("", ""); err != nil && err != http.ErrServerClosed {
+			errCh <- fmt.Errorf("https server: %w", err)
+		}
+	}()
+
+	select {
+	case err := <-errCh:
+		shutdownCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		_ = httpRedirectSrv.Shutdown(shutdownCtx)
+		_ = httpsSrv.Shutdown(shutdownCtx)
+		return err
+	case <-ctx.Done():
+		s.logger.Info("shutting down inkbin Auto-HTTPS server")
+		shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		_ = httpRedirectSrv.Shutdown(shutdownCtx)
+		if err := httpsSrv.Shutdown(shutdownCtx); err != nil {
+			return fmt.Errorf("graceful https shutdown: %w", err)
 		}
 		return nil
 	}

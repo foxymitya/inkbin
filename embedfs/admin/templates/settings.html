@@ -50,6 +50,15 @@
         <button type="submit" class="btn btn-primary">{{ t "common.save" }}</button>
       </div>
     </form>
+
+    <hr style="border:none;border-top:1px solid var(--border);margin:2rem 0 1.5rem">
+
+    <h2 style="margin:0 0 0.35rem;font-size:1.1rem">{{ t "admin.settings.backup_title" }}</h2>
+    <p class="subtitle" style="margin-bottom:1rem">{{ t "admin.settings.backup_desc" }}</p>
+    <form method="post" action="/admin/backup" style="margin:0">
+      <input type="hidden" name="csrf_token" value="{{ .CSRFToken }}">
+      <button type="submit" class="btn btn-secondary">{{ t "admin.settings.backup_btn" }}</button>
+    </form>
   </div>
 </main>
 {{- end }}

@@ -269,9 +269,9 @@ END;
 ### Этап 6: Расширения, Auto-HTTPS, бэкап, CI/CD и релиз v0.1.0
 *Цель: production-ready эксплуатация в один клик, автоматический HTTPS, бэкапы и воспроизводимая сборка релизов.*
 
-- [ ] `internal/plugins`: простая система расширений из папки `./plugins/` (инъекция HTML/JS/CSS в `<head>` и `<footer>`, например, для аналитики, комментариев или кастомных виджетов).
-- [ ] Встроенный опциональный Auto-HTTPS (Let's Encrypt через `golang.org/x/crypto/acme/autocert` при передаче `--domain` / `INKBIN_DOMAIN`, хранение сертификатов в `data/certs/`).
-- [ ] Бэкап БД в один клик из админки (`/admin/backup`): консистентный hot backup через `VACUUM INTO` во временный файл с потоковой отдачей и автоматической очисткой.
-- [ ] `.github/workflows/ci.yml` (проверка `gofmt`, `go vet`, `go test -race`, `./inkbin i18n check`, сборка с `CGO_ENABLED=0`) и `.github/workflows/release.yml` (кросс-компиляция статических бинарников под Linux/macOS/Windows amd64/arm64 + контрольные суммы).
-- [ ] Документация: `README.md`, `docs/i18n.md` (гайд для контрибьюторов по добавлению новых языков), `docs/themes.md`, `docs/deploy.md` (systemd, Docker/scratch, Caddy/Nginx или встроенный Auto-HTTPS).
-- [ ] **Финальное тестирование и стабилизация:** сквозной E2E-прогон (чистый запуск -> setup -> создание поста с картинкой и сноской -> поиск -> RSS/JSON Feed -> OG-картинка -> бэкап), проверка кросс-компиляции всех целевых платформ.
+- [x] `internal/plugins`: простая система расширений из папки `./plugins/` (инъекция HTML/JS/CSS в `<head>`, `<footer>` и после постов).
+- [x] Встроенный опциональный Auto-HTTPS (Let's Encrypt через `golang.org/x/crypto/acme/autocert` при передаче `--domain` / `INKBIN_DOMAIN`, хранение сертификатов в `data/certs/`).
+- [x] Бэкап БД в один клик из админки (`/admin/backup`): консистентный hot backup через `VACUUM INTO` во временный файл с потоковой отдачей и автоматической очисткой.
+- [x] `.github/workflows/ci.yml` (проверка `gofmt`, `go vet`, `go test -race`, `./inkbin i18n check`, сборка с `CGO_ENABLED=0`) и `.github/workflows/release.yml` (кросс-компиляция статических бинарников под Linux/macOS/Windows amd64/arm64 + контрольные суммы).
+- [x] Двуязычная документация (EN + RU): `README.md`/`README.ru.md`, `docs/i18n.md`/`docs/i18n.ru.md`, `docs/themes.md`/`docs/themes.ru.md`, `docs/deploy.md`/`docs/deploy.ru.md`.
+- [ ] **Финальный независимый QA-прогон и релиз `v0.1.0`:** сквозной аудит собранного бинарника отдельным QA-оркестратором перед публикацией тега `v0.1.0`.

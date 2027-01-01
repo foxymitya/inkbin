@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Lightweight plugin loader (`internal/plugins`): injects sorted `./plugins/*.head.html`, `*.footer.html`, and `*.post.html` snippets into public pages without rebuilding.
+- Optional built-in Auto-HTTPS (`golang.org/x/crypto/acme/autocert`) when `--domain` / `INKBIN_DOMAIN` is set, caching Let's Encrypt certificates in `data/certs/` with graceful shutdown of both `:80` and `:443` servers.
+- One-click consistent SQLite hot backup (`POST /admin/backup` via `VACUUM INTO`) exposed in `/admin/settings` with CSRF protection and temporary file cleanup.
+- Automated GitHub Actions release workflow (`.github/workflows/release.yml`) cross-compiling `CGO_ENABLED=0` static binaries for Linux/macOS/Windows (`amd64`/`arm64`) with `SHA256SUMS.txt`.
+- Bilingual (EN + RU) documentation: `README.md` / `README.ru.md`, `docs/i18n.md` / `docs/i18n.ru.md`, `docs/themes.md` / `docs/themes.ru.md`, and `docs/deploy.md` / `docs/deploy.ru.md`.
+- Unit and integration tests for plugins injection and one-click SQLite backup integrity.
+
 ## [0.0.5] - 2027-01-01
 
 ### Added

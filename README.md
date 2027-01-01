@@ -2,32 +2,66 @@
   <img src="docs/assets/logo.png" alt="Inkbin" width="280" />
 </p>
 
-<h3 align="center">Минималистичный, сверхбыстрый self-hosted движок для личного блогинга на Go</h3>
+<h3 align="center">Minimalist, ultra-fast self-hosted personal blogging engine in pure Go</h3>
+
+<p align="center">
+  <strong>🇬🇧 English</strong> · <a href="README.ru.md">🇷🇺 Русский</a>
+</p>
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License"></a>
   <img src="https://img.shields.io/badge/Go-CGO__ENABLED%3D0-00ADD8.svg" alt="Pure Go, No CGO">
-  <img src="https://img.shields.io/badge/status-in%20development-teal.svg" alt="In Development">
+  <img src="https://img.shields.io/badge/SQLite-WAL%20%2B%20FTS5-teal.svg" alt="SQLite WAL + FTS5">
 </p>
 
 ---
 
-**Inkbin** — open-source движок для личных блогов, который собирается в **один статический бинарный файл** без CGO и внешних зависимостей.
+**Inkbin** is an open-source self-hosted personal blogging engine (inspired by Ægea and Thinkstack.blog) compiled into a **single static binary** with zero CGO and zero external runtime dependencies.
 
-### Ключевые возможности
+### Key Features
 
-- **Один бинарник (`CGO_ENABLED=0`):** встроенный SQLite (`modernc.org/sqlite`, WAL), статика, темы и словари вшиты через `go:embed`.
-- **Zero-Config запуск:** `./inkbin` сам создаёт `data/inkbin.db` и открывает пошаговый мастер настройки `/setup`.
-- **Типографика из коробки:** серверный локалезависимый типограф (RU `«ёлочки»`, EN `“лапки”`, тире, неразрывные пробелы), расширенный Markdown со сносками/заметками на полях, врезками и подсветкой кода.
-- **Медиа и OpenGraph:** drag-and-drop загрузка картинок с pure-Go ресайзом и конвертацией в WebP + автогенерация OG-превью на лету.
-- **Кастомизация без пересборки:** локальные папки `themes/`, `lang/` и `plugins/` рядом с бинарником переопределяют встроенные ресурсы.
-- **Полноценный блог:** полнотекстовый поиск на SQLite FTS5, теги, страницы «О себе / Проекты», RSS 2.0, JSON Feed 1.1, `sitemap.xml`, минималистичная админка (HTML + HTMX + Alpine.js), отложенная публикация, опциональный Auto-HTTPS (Let's Encrypt) и бэкап БД в один клик.
+- **Single Static Binary (`CGO_ENABLED=0`):** pure-Go SQLite (`modernc.org/sqlite`, WAL mode + FTS5), admin UI, default theme, locales, and OpenGraph fonts are embedded via `go:embed`.
+- **Zero-Config Setup:** run `./inkbin` with no config files — it creates `data/inkbin.db`, runs migrations, and opens a 3-step browser setup wizard at `/setup`.
+- **Editorial Typography:** locale-aware server-side typographer (EN `“curly quotes”`, RU `«guillemets»`, dashes, non-breaking spaces) that safely skips code blocks, attributes, and URLs.
+- **Extended Markdown:** pure-CSS margin sidenotes (`^[note]`), footnotes (`[^1]`), callouts (`> [!NOTE|TIP|WARNING|IMPORTANT|ASIDE]`), and pure-Go Chroma syntax highlighting.
+- **Media & OpenGraph:** drag-and-drop / paste image upload in the editor with pure-Go resizing and WebP conversion + on-the-fly 1200×630 OpenGraph PNG card generation (`/og/{slug}.png`) with disk cache.
+- **Minimalist Admin (No SPA Bloat):** server-rendered HTML + vendored HTMX & Alpine.js (works 100% offline), distraction-free Zen editor, live preview, debounced autosave, drafts, scheduled publishing, and one-click SQLite hot backups (`VACUUM INTO`).
+- **Built-in Localization (i18n):** ships with English (`en`) and Russian (`ru`) out of the box, supports custom locales via `./lang/`, and includes `./inkbin i18n check`.
+- **Production-Ready:** optional Auto-HTTPS via Let's Encrypt (`--domain`), graceful shutdown, RSS 2.0 (`/rss.xml`), JSON Feed 1.1 (`/feed.json`), `sitemap.xml`, and `robots.txt`.
 
-### Документация проекта
+### Quick Start
 
-- [PLAN.md](PLAN.md) — архитектура, схема базы данных SQLite и дорожная карта разработки.
-- [AGENTS.md](AGENTS.md) — стандарты кода, архитектурные ограничения и правила локализации.
+```bash
+# Build from source (pure Go, no CGO required)
+CGO_ENABLED=0 go build -o ./inkbin ./cmd/inkbin
 
-### Лицензия
+# Run (creates ./data/inkbin.db and listens on :8080)
+./inkbin
+```
 
-Распространяется под лицензией [MIT](LICENSE). Copyright © 2026 Dmitry Vorotnikov (foxymitya).
+Open `http://localhost:8080` in your browser to complete the `/setup` wizard.
+
+#### CLI Flags & Subcommands
+
+```bash
+./inkbin serve --addr :8080 --data ./data        # Default command
+./inkbin serve --domain blog.example.com         # Enable Auto-HTTPS (Let's Encrypt on :80/:443)
+./inkbin i18n check                              # Validate all localization dictionaries against en.json
+./inkbin version                                 # Print binary version
+```
+
+Environment variables: `INKBIN_ADDR`, `INKBIN_DATA`, `INKBIN_DOMAIN`, `INKBIN_SECURE_COOKIE=1`.
+
+### Documentation
+
+| Guide | English | Русский |
+|---|---|---|
+| Localization & adding languages | [docs/i18n.md](docs/i18n.md) | [docs/i18n.ru.md](docs/i18n.ru.md) |
+| Themes & plugins customization | [docs/themes.md](docs/themes.md) | [docs/themes.ru.md](docs/themes.ru.md) |
+| Deployment, Auto-HTTPS & backups | [docs/deploy.md](docs/deploy.md) | [docs/deploy.ru.md](docs/deploy.ru.md) |
+| Architecture & Roadmap | — | [PLAN.md](PLAN.md) |
+| Changelog | [CHANGELOG.md](CHANGELOG.md) | — |
+
+### License
+
+Distributed under the [MIT License](LICENSE). Copyright © 2026 Dmitry Vorotnikov (foxymitya).

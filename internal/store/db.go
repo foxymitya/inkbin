@@ -132,6 +132,18 @@ func (s *Store) Close() error {
 	return errors.Join(errs...)
 }
 
+// BackupTo creates a consistent hot backup of the SQLite database at dstPath using VACUUM INTO.
+func (s *Store) BackupTo(ctx context.Context, dstPath string) error {
+	if err := os.MkdirAll(filepath.Dir(dstPath), 0o755); err != nil {
+		return fmt.Errorf("create backup dir: %w", err)
+	}
+	_ = os.Remove(dstPath)
+	if _, err := s.writeDB.ExecContext(ctx, `VACUUM INTO ?`, dstPath); err != nil {
+		return fmt.Errorf("vacuum into backup: %w", err)
+	}
+	return nil
+}
+
 func (s *Store) migrate(ctx context.Context) error {
 	const createTable = `
 CREATE TABLE IF NOT EXISTS schema_migrations (

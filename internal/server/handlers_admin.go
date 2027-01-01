@@ -6,8 +6,11 @@ import (
 	"errors"
 	"fmt"
 	"html/template"
+	"io"
 	"io/fs"
 	"net/http"
+	"os"
+	"path/filepath"
 	"sort"
 	"strconv"
 	"strings"
@@ -506,6 +509,44 @@ func (s *Server) handleAdminSettingsPost(w http.ResponseWriter, r *http.Request)
 		return
 	}
 	http.Redirect(w, r, "/admin/settings?saved=1", http.StatusSeeOther)
+}
+
+func (s *Server) handleAdminBackup(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	locale := s.activeLocale(ctx)
+
+	tmpDir, err := os.MkdirTemp("", "inkbin-backup-*")
+	if err != nil {
+		s.logger.Error("create backup temp dir failed", "err", err)
+		http.Error(w, s.i18n.T(locale, "errors.internal"), http.StatusInternalServerError)
+		return
+	}
+	defer func() {
+		_ = os.RemoveAll(tmpDir)
+	}()
+
+	dst := filepath.Join(tmpDir, "inkbin.db")
+	if err := s.store.BackupTo(ctx, dst); err != nil {
+		s.logger.Error("sqlite hot backup failed", "err", err)
+		http.Error(w, s.i18n.T(locale, "errors.internal"), http.StatusInternalServerError)
+		return
+	}
+
+	f, err := os.Open(dst)
+	if err != nil {
+		s.logger.Error("open backup file failed", "err", err)
+		http.Error(w, s.i18n.T(locale, "errors.internal"), http.StatusInternalServerError)
+		return
+	}
+	defer f.Close()
+
+	filename := fmt.Sprintf("inkbin-backup-%s.db", time.Now().UTC().Format("20060102-150405"))
+	w.Header().Set("Content-Type", "application/vnd.sqlite3")
+	w.Header().Set("Content-Disposition", fmt.Sprintf(`attachment; filename="%s"`, filename))
+	w.Header().Set("Cache-Control", "no-store")
+	if _, err := io.Copy(w, f); err != nil {
+		s.logger.Error("stream backup failed", "err", err)
+	}
 }
 
 func (s *Server) parsePostForm(r *http.Request, locale string, authorID int64, isAutosave bool) (store.Post, []string, string) {

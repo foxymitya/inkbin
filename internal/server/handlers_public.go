@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/foxymitya/inkbin/internal/feeds"
+	"github.com/foxymitya/inkbin/internal/plugins"
 	"github.com/foxymitya/inkbin/internal/store"
 )
 
@@ -29,6 +30,7 @@ type publicBaseData struct {
 	OGImageURL      string
 	ActiveNav       string
 	NavPages        []store.Post
+	Plugins         plugins.Snippets
 }
 
 type homePageData struct {
@@ -115,6 +117,11 @@ func (s *Server) loadPublicBase(ctx context.Context, r *http.Request, activeNav 
 		return publicBaseData{}, feeds.SiteMeta{}, err
 	}
 
+	pluginSnippets, err := plugins.Load(s.assets.Plugins)
+	if err != nil {
+		s.logger.Error("load plugins failed", "err", err)
+	}
+
 	base := publicBaseData{
 		Locale:          locale,
 		BlogTitle:       blogTitle,
@@ -125,6 +132,7 @@ func (s *Server) loadPublicBase(ctx context.Context, r *http.Request, activeNav 
 		OGImageURL:      blogURL + "/og/default.png",
 		ActiveNav:       activeNav,
 		NavPages:        navPages,
+		Plugins:         pluginSnippets,
 	}
 	meta := feeds.SiteMeta{
 		Title:       blogTitle,
