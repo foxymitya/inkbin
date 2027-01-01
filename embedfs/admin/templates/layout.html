@@ -1,0 +1,34 @@
+{{ define "admin_layout" -}}
+<!doctype html>
+<html lang="{{ .Locale }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ if .PageTitle }}{{ .PageTitle }} — {{ end }}{{ .BlogTitle }}</title>
+  <link rel="stylesheet" href="/admin/static/admin.css">
+  <script src="/admin/static/htmx.min.js" defer></script>
+  <script src="/admin/static/alpine.min.js" defer></script>
+</head>
+<body hx-headers='{"X-CSRF-Token": "{{ .CSRFToken }}"}'>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a href="/admin/posts" class="brand">{{ .BlogTitle }}</a>
+      <nav class="admin-nav">
+        <a href="/admin/posts" {{ if eq .ActiveNav "posts" }}aria-current="page"{{ end }}>{{ t "admin.nav.posts" }}</a>
+        <a href="/admin/posts?kind=page" {{ if eq .ActiveNav "pages" }}aria-current="page"{{ end }}>{{ t "admin.nav.pages" }}</a>
+        <a href="/admin/settings" {{ if eq .ActiveNav "settings" }}aria-current="page"{{ end }}>{{ t "admin.nav.settings" }}</a>
+      </nav>
+    </div>
+    <div class="topbar-actions">
+      <a href="/" class="btn btn-secondary btn-sm">{{ t "common.open_blog" }}</a>
+      <form method="post" action="/admin/logout" style="margin:0">
+        <input type="hidden" name="csrf_token" value="{{ .CSRFToken }}">
+        <button type="submit" class="btn btn-secondary btn-sm">{{ t "common.logout" }}</button>
+      </form>
+    </div>
+  </header>
+
+  {{ template "admin_content" . }}
+</body>
+</html>
+{{- end }}

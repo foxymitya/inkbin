@@ -1,0 +1,108 @@
+{{ define "admin_content" -}}
+<div class="editor-shell"
+     x-data="{ zen: false, tab: 'write' }"
+     x-effect="document.body.classList.toggle('zen-active', zen)"
+     @keydown.escape.window="zen = false">
+
+  {{ if .Error }}
+    <div class="alert">{{ .Error }}</div>
+  {{ end }}
+
+  <form id="post-form" method="post" action="/admin/posts/save">
+    <input type="hidden" name="csrf_token" value="{{ .CSRFToken }}">
+    <input type="hidden" name="id" id="post-id" value="{{ .Post.ID }}">
+
+    <div class="editor-toolbar">
+      <div class="editor-tabs">
+        <button type="button" class="btn btn-sm" :class="tab === 'write' ? 'btn-primary' : 'btn-secondary'" @click="tab = 'write'">{{ t "admin.editor.tab_write" }}</button>
+        <button type="button" class="btn btn-sm" :class="tab === 'preview' ? 'btn-primary' : 'btn-secondary'"
+                @click="tab = 'preview'"
+                hx-post="/admin/preview"
+                hx-include="#post-form"
+                hx-target="#preview-pane">{{ t "admin.editor.tab_preview" }}</button>
+        <button type="button" class="btn btn-secondary btn-sm" @click="zen = !zen" x-text="zen ? '{{ t "admin.editor.zen_exit" }}' : '{{ t "admin.editor.zen_enter" }}'"></button>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:0.75rem">
+        <span id="autosave-status" class="autosave-status">{{ t "admin.editor.autosave_ready" }}</span>
+        {{ if and (gt .Post.ID 0) (eq .Post.Status "published") }}
+          <a href="/{{ .Post.Slug }}" class="btn btn-secondary btn-sm" target="_blank">{{ t "admin.editor.view_live" }}</a>
+        {{ end }}
+        <button type="submit" class="btn btn-primary btn-sm">{{ t "common.save" }}</button>
+      </div>
+    </div>
+
+    <div class="editor-grid">
+      <div class="editor-canvas">
+        <input class="editor-title-input"
+               type="text"
+               name="title"
+               value="{{ .Post.Title }}"
+               placeholder="{{ t "admin.editor.title_placeholder" }}"
+               hx-post="/admin/posts/autosave"
+               hx-trigger="keyup changed delay:2s"
+               hx-include="#post-form"
+               hx-target="#autosave-status"
+               required>
+
+        <div x-show="tab === 'write'">
+          <textarea class="editor-body-input"
+                    name="body_md"
+                    placeholder="{{ t "admin.editor.body_placeholder" }}"
+                    hx-post="/admin/posts/autosave"
+                    hx-trigger="keyup changed delay:2s"
+                    hx-include="#post-form"
+                    hx-target="#autosave-status">{{ .Post.BodyMD }}</textarea>
+        </div>
+
+        <div id="preview-pane" class="preview-pane" x-show="tab === 'preview'" style="display:none"></div>
+      </div>
+
+      <aside class="editor-sidebar">
+        <div class="field">
+          <label for="slug">{{ t "admin.editor.slug" }}</label>
+          <input id="slug" name="slug" type="text" value="{{ .Post.Slug }}">
+          <div class="hint">{{ t "admin.editor.slug_hint" }}</div>
+        </div>
+
+        <div class="field">
+          <label for="kind">{{ t "admin.editor.kind" }}</label>
+          <select id="kind" name="kind">
+            <option value="post" {{ if ne .Post.Kind "page" }}selected{{ end }}>{{ t "admin.posts.kind_post" }}</option>
+            <option value="page" {{ if eq .Post.Kind "page" }}selected{{ end }}>{{ t "admin.posts.kind_page" }}</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="status">{{ t "admin.editor.status" }}</label>
+          <select id="status" name="status">
+            <option value="draft" {{ if eq .Post.Status "draft" }}selected{{ end }}>{{ t "admin.posts.status_draft" }}</option>
+            <option value="scheduled" {{ if eq .Post.Status "scheduled" }}selected{{ end }}>{{ t "admin.posts.status_scheduled" }}</option>
+            <option value="published" {{ if eq .Post.Status "published" }}selected{{ end }}>{{ t "admin.posts.status_published" }}</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="published_at">{{ t "admin.editor.published_at" }}</label>
+          <input id="published_at" name="published_at" type="datetime-local" value="{{ .PublishedAtInput }}">
+        </div>
+
+        <div class="field">
+          <label for="tags">{{ t "admin.editor.tags" }}</label>
+          <input id="tags" name="tags" type="text" value="{{ .TagsInput }}" placeholder="{{ t "admin.editor.tags_placeholder" }}">
+        </div>
+
+        <div class="field">
+          <label for="excerpt">{{ t "admin.editor.excerpt" }}</label>
+          <textarea id="excerpt" name="excerpt" rows="3" placeholder="{{ t "admin.editor.excerpt_placeholder" }}">{{ .Post.Excerpt }}</textarea>
+        </div>
+
+        <label class="checkbox-row">
+          <input type="checkbox" name="is_pinned" value="1" {{ if .Post.IsPinned }}checked{{ end }}>
+          <span>{{ t "admin.editor.is_pinned" }}</span>
+        </label>
+      </aside>
+    </div>
+  </form>
+</div>
+{{- end }}

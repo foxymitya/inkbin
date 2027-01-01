@@ -13,6 +13,7 @@ import (
 	"github.com/foxymitya/inkbin/internal/assets"
 	"github.com/foxymitya/inkbin/internal/config"
 	"github.com/foxymitya/inkbin/internal/i18n"
+	"github.com/foxymitya/inkbin/internal/markdown"
 	"github.com/foxymitya/inkbin/internal/store"
 )
 
@@ -24,12 +25,13 @@ const (
 
 // Server wires together HTTP routing, templates, assets, i18n, and storage.
 type Server struct {
-	cfg    config.Config
-	store  *store.Store
-	assets *assets.Manager
-	i18n   *i18n.Bundle
-	logger *slog.Logger
-	mux    *http.ServeMux
+	cfg      config.Config
+	store    *store.Store
+	assets   *assets.Manager
+	i18n     *i18n.Bundle
+	markdown *markdown.Renderer
+	logger   *slog.Logger
+	mux      *http.ServeMux
 }
 
 // New constructs a configured Inkbin HTTP Server.
@@ -38,12 +40,13 @@ func New(cfg config.Config, st *store.Store, am *assets.Manager, bundle *i18n.Bu
 		logger = slog.Default()
 	}
 	s := &Server{
-		cfg:    cfg,
-		store:  st,
-		assets: am,
-		i18n:   bundle,
-		logger: logger,
-		mux:    http.NewServeMux(),
+		cfg:      cfg,
+		store:    st,
+		assets:   am,
+		i18n:     bundle,
+		markdown: markdown.New(),
+		logger:   logger,
+		mux:      http.NewServeMux(),
 	}
 	s.registerRoutes()
 	return s
@@ -71,9 +74,18 @@ func (s *Server) registerRoutes() {
 	s.mux.HandleFunc("POST /admin/login", s.handleLoginPost)
 	s.mux.HandleFunc("POST /admin/logout", s.requireAuth(s.requireSessionCSRF(s.handleLogoutPost)))
 
-	// Admin dashboard
-	s.mux.HandleFunc("GET /admin", s.requireAuth(s.handleAdminDashboard))
-	s.mux.HandleFunc("GET /admin/", s.requireAuth(s.handleAdminDashboard))
+	// Admin dashboard, posts, editor, preview & settings
+	s.mux.HandleFunc("GET /admin", s.requireAuth(s.handleAdminPosts))
+	s.mux.HandleFunc("GET /admin/", s.requireAuth(s.handleAdminPosts))
+	s.mux.HandleFunc("GET /admin/posts", s.requireAuth(s.handleAdminPosts))
+	s.mux.HandleFunc("GET /admin/posts/new", s.requireAuth(s.handleAdminEditorNew))
+	s.mux.HandleFunc("GET /admin/posts/{id}/edit", s.requireAuth(s.handleAdminEditorEdit))
+	s.mux.HandleFunc("POST /admin/posts/save", s.requireAuth(s.requireSessionCSRF(s.handleAdminPostSave)))
+	s.mux.HandleFunc("POST /admin/posts/autosave", s.requireAuth(s.requireSessionCSRF(s.handleAdminPostAutosave)))
+	s.mux.HandleFunc("POST /admin/posts/{id}/delete", s.requireAuth(s.requireSessionCSRF(s.handleAdminPostDelete)))
+	s.mux.HandleFunc("POST /admin/preview", s.requireAuth(s.requireSessionCSRF(s.handleAdminPreview)))
+	s.mux.HandleFunc("GET /admin/settings", s.requireAuth(s.handleAdminSettingsGet))
+	s.mux.HandleFunc("POST /admin/settings", s.requireAuth(s.requireSessionCSRF(s.handleAdminSettingsPost)))
 
 	// Public theme static assets
 	s.mux.HandleFunc("GET /theme/static/", s.handleThemeStatic)

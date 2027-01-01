@@ -8,10 +8,12 @@ import (
 	"os"
 	"os/signal"
 	"syscall"
+	"time"
 
 	"github.com/foxymitya/inkbin/internal/assets"
 	"github.com/foxymitya/inkbin/internal/config"
 	"github.com/foxymitya/inkbin/internal/i18n"
+	"github.com/foxymitya/inkbin/internal/scheduler"
 	"github.com/foxymitya/inkbin/internal/server"
 	"github.com/foxymitya/inkbin/internal/store"
 )
@@ -90,6 +92,9 @@ func runServe(args []string) error {
 			logger.Error("close store failed", "err", err)
 		}
 	}()
+
+	sched := scheduler.New(st, 30*time.Second, logger)
+	go sched.Run(ctx)
 
 	srv := server.New(cfg, st, am, bundle, logger)
 	return srv.ListenAndServe(ctx)

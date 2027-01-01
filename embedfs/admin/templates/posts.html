@@ -1,0 +1,61 @@
+{{ define "admin_content" -}}
+<main class="container">
+  <div class="page-bar">
+    <div>
+      <h1>{{ t "admin.posts.title" }}</h1>
+      <p class="subtitle" style="margin-bottom:0">{{ t "admin.dashboard.welcome" .UserName }}</p>
+    </div>
+    <div style="display:flex;gap:0.5rem">
+      <a href="/admin/posts/new?kind=page" class="btn btn-secondary">{{ t "admin.posts.new_page" }}</a>
+      <a href="/admin/posts/new" class="btn btn-primary">{{ t "admin.posts.new_post" }}</a>
+    </div>
+  </div>
+
+  <div class="filter-bar">
+    <div class="filter-pills">
+      <a class="pill {{ if and (eq .StatusFilter "") (eq .KindFilter "") }}active{{ end }}" href="/admin/posts">{{ t "admin.posts.filter_all" }}</a>
+      <a class="pill {{ if eq .StatusFilter "published" }}active{{ end }}" href="/admin/posts?status=published">{{ t "admin.posts.filter_published" }}</a>
+      <a class="pill {{ if eq .StatusFilter "draft" }}active{{ end }}" href="/admin/posts?status=draft">{{ t "admin.posts.filter_draft" }}</a>
+      <a class="pill {{ if eq .StatusFilter "scheduled" }}active{{ end }}" href="/admin/posts?status=scheduled">{{ t "admin.posts.filter_scheduled" }}</a>
+      <a class="pill {{ if eq .KindFilter "page" }}active{{ end }}" href="/admin/posts?kind=page">{{ t "admin.posts.filter_pages" }}</a>
+    </div>
+
+    <form class="inline-search" method="get" action="/admin/posts">
+      {{ if .StatusFilter }}<input type="hidden" name="status" value="{{ .StatusFilter }}">{{ end }}
+      {{ if .KindFilter }}<input type="hidden" name="kind" value="{{ .KindFilter }}">{{ end }}
+      <input type="search" name="q" value="{{ .Query }}" placeholder="{{ t "admin.posts.search_placeholder" }}">
+    </form>
+  </div>
+
+  {{ if .Posts }}
+    <div class="post-table">
+      {{ range .Posts }}
+        <div class="post-row">
+          <div>
+            <a href="/admin/posts/{{ .ID }}/edit" class="post-row-title">{{ if .Title }}{{ .Title }}{{ else }}(untitled){{ end }}</a>
+            <div class="post-row-meta">
+              <span class="badge badge-{{ .Status }}">
+                {{ if eq .Status "published" }}{{ t "admin.posts.status_published" }}{{ else if eq .Status "scheduled" }}{{ t "admin.posts.status_scheduled" }}{{ else }}{{ t "admin.posts.status_draft" }}{{ end }}
+              </span>
+              <span>{{ if eq .Kind "page" }}{{ t "admin.posts.kind_page" }}{{ else }}{{ t "admin.posts.kind_post" }}{{ end }}</span>
+              <span>/{{ .Slug }}</span>
+              {{ if .PublishedAt }}<span>{{ .PublishedAt.UTC.Format "2006-01-02 15:04" }} UTC</span>{{ end }}
+            </div>
+          </div>
+          <div style="display:flex;gap:0.4rem;align-items:center">
+            {{ if eq .Status "published" }}
+              <a href="/{{ .Slug }}" class="btn btn-secondary btn-sm" target="_blank">{{ t "admin.editor.view_live" }}</a>
+            {{ end }}
+            <form method="post" action="/admin/posts/{{ .ID }}/delete" style="margin:0" onsubmit="return confirm('{{ t "admin.posts.confirm_delete" }}')">
+              <input type="hidden" name="csrf_token" value="{{ $.CSRFToken }}">
+              <button type="submit" class="btn btn-danger btn-sm">{{ t "common.delete" }}</button>
+            </form>
+          </div>
+        </div>
+      {{ end }}
+    </div>
+  {{ else }}
+    <p class="subtitle">{{ t "admin.posts.empty" }}</p>
+  {{ end }}
+</main>
+{{- end }}

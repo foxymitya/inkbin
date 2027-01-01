@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.0.4] - 2027-01-01
+
+### Added
+- Vendored HTMX (`2.0.4`) and Alpine.js (`3.14.8`) directly inside `embedfs/admin/static/` (100% offline admin, zero CDN or Node build step).
+- Minimalist Admin UI (`/admin/posts`): list of posts and static pages with status/kind filter tabs (`all`, `published`, `draft`, `scheduled`, `pages`), quick search, and CSRF-protected deletion.
+- Distraction-free Zen Editor (`/admin/posts/new`, `/admin/posts/{id}/edit`): Alpine.js Zen mode toggle (`Esc` to exit), HTMX live Markdown + typographer preview (`POST /admin/preview`), debounced HTMX autosave (`POST /admin/posts/autosave` with OOB `#post-id` swap and `HX-Replace-Url`), tags, slug, scheduled publish date, excerpt, and pinned toggle.
+- Background scheduled-post publisher (`internal/scheduler`) running cleanly under `context.Context` in `cmd/inkbin`.
+- Blog settings page (`/admin/settings`) for title, description, URL, interface language, and theme selection (auto-discovered via `OverlayFS`).
+- Full `admin.*` localization keys in `en.json` and `ru.json`.
+- Unit and HTTP integration tests for scheduler, admin CRUD, live preview, autosave, settings, and CSRF enforcement.
+
 ## [0.0.3] - 2026-12-14
 
 ### Added

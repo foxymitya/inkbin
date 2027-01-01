@@ -1,0 +1,55 @@
+{{ define "admin_content" -}}
+<main class="container">
+  <div class="card card-wide">
+    <h1>{{ t "admin.settings.title" }}</h1>
+
+    {{ if .Saved }}
+      <div class="alert alert-success">{{ t "admin.settings.saved" }}</div>
+    {{ end }}
+    {{ if .Error }}
+      <div class="alert">{{ .Error }}</div>
+    {{ end }}
+
+    <form method="post" action="/admin/settings">
+      <input type="hidden" name="csrf_token" value="{{ .CSRFToken }}">
+
+      <div class="field">
+        <label for="blog_title">{{ t "setup.step3.blog_title" }}</label>
+        <input id="blog_title" name="blog_title" type="text" value="{{ .BlogTitle }}" required>
+      </div>
+
+      <div class="field">
+        <label for="blog_description">{{ t "setup.step3.blog_description" }}</label>
+        <input id="blog_description" name="blog_description" type="text" value="{{ .BlogDescription }}">
+      </div>
+
+      <div class="field">
+        <label for="blog_url">{{ t "setup.step3.blog_url" }}</label>
+        <input id="blog_url" name="blog_url" type="url" value="{{ .BlogURL }}" required>
+      </div>
+
+      <div class="field">
+        <label for="locale">{{ t "setup.step1.language_label" }}</label>
+        <select id="locale" name="locale">
+          {{ range .Locales }}
+            <option value="{{ .Code }}" {{ if eq .Code $.Locale }}selected{{ end }}>{{ .Name }} ({{ .Code }})</option>
+          {{ end }}
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="theme">{{ t "admin.settings.theme" }}</label>
+        <select id="theme" name="theme">
+          {{ range .Themes }}
+            <option value="{{ . }}" {{ if eq . $.Theme }}selected{{ end }}>{{ . }}</option>
+          {{ end }}
+        </select>
+      </div>
+
+      <div class="actions">
+        <button type="submit" class="btn btn-primary">{{ t "common.save" }}</button>
+      </div>
+    </form>
+  </div>
+</main>
+{{- end }}
