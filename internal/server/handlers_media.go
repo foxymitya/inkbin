@@ -35,7 +35,7 @@ func (s *Server) handleUploadsStatic(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
-	http.StripPrefix("/uploads/", http.FileServer(http.Dir(s.cfg.UploadsDir()))).ServeHTTP(w, r)
+	http.StripPrefix("/uploads/", http.FileServer(noDirHTTPFS{base: http.Dir(s.cfg.UploadsDir())})).ServeHTTP(w, r)
 }
 
 func (s *Server) handleAdminMediaList(w http.ResponseWriter, r *http.Request) {
@@ -59,10 +59,9 @@ func (s *Server) handleAdminMediaUpload(w http.ResponseWriter, r *http.Request) 
 	locale := s.activeLocale(ctx)
 	wantsJSON := strings.Contains(r.Header.Get("Accept"), "application/json")
 
-	r.Body = http.MaxBytesReader(w, r.Body, media.DefaultMaxUploadBytes+(1<<20))
 	file, header, err := r.FormFile("file")
 	if err != nil {
-		writeUploadError(w, http.StatusBadRequest, "missing or unreadable file", wantsJSON)
+		writeUploadError(w, http.StatusBadRequest, s.i18n.T(locale, "errors.upload_missing"), wantsJSON)
 		return
 	}
 	defer file.Close()
@@ -71,9 +70,13 @@ func (s *Server) handleAdminMediaUpload(w http.ResponseWriter, r *http.Request) 
 	if err != nil {
 		switch {
 		case errors.Is(err, media.ErrFileTooLarge):
-			writeUploadError(w, http.StatusRequestEntityTooLarge, err.Error(), wantsJSON)
-		case errors.Is(err, media.ErrUnsupportedType), errors.Is(err, media.ErrInvalidImage):
-			writeUploadError(w, http.StatusBadRequest, err.Error(), wantsJSON)
+			writeUploadError(w, http.StatusRequestEntityTooLarge, s.i18n.T(locale, "errors.upload_too_large"), wantsJSON)
+		case errors.Is(err, media.ErrImageTooLarge):
+			writeUploadError(w, http.StatusBadRequest, s.i18n.T(locale, "errors.upload_dimensions"), wantsJSON)
+		case errors.Is(err, media.ErrUnsupportedType):
+			writeUploadError(w, http.StatusBadRequest, s.i18n.T(locale, "errors.upload_unsupported"), wantsJSON)
+		case errors.Is(err, media.ErrInvalidImage):
+			writeUploadError(w, http.StatusBadRequest, s.i18n.T(locale, "errors.upload_invalid"), wantsJSON)
 		default:
 			s.logger.Error("process upload failed", "err", err)
 			writeUploadError(w, http.StatusInternalServerError, s.i18n.T(locale, "errors.internal"), wantsJSON)

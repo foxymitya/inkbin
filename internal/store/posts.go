@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"html"
 	"strings"
 	"time"
 	"unicode"
@@ -40,6 +41,7 @@ var reservedSlugs = map[string]bool{
 	"feed.json":   true,
 	"sitemap.xml": true,
 	"robots.txt":  true,
+	"theme":       true,
 	"api":         true,
 	"login":       true,
 	"logout":      true,
@@ -382,17 +384,21 @@ func (s *Store) SearchPosts(ctx context.Context, rawQuery string, limit, offset 
 		offset = 0
 	}
 
+	const (
+		markStart = "\x01"
+		markEnd   = "\x02"
+	)
 	const q = `
 SELECT p.id, p.slug, p.kind, p.status, p.title, p.excerpt, p.body_md, p.body_html, p.body_plain,
        p.locale, p.cover_image, p.reading_time, p.is_pinned, p.author_id, p.published_at, p.created_at, p.updated_at,
-       snippet(posts_fts, 1, '<mark>', '</mark>', '…', 24)
+       snippet(posts_fts, 1, ?, ?, '…', 24)
 FROM posts_fts
 JOIN posts p ON p.id = posts_fts.rowid
 WHERE posts_fts MATCH ? AND p.status = 'published' AND p.kind = 'post'
 ORDER BY bm25(posts_fts, 5.0, 1.0), p.published_at DESC
 LIMIT ? OFFSET ?;`
 
-	rows, err := s.readDB.QueryContext(ctx, q, ftsQuery, limit, offset)
+	rows, err := s.readDB.QueryContext(ctx, q, markStart, markEnd, ftsQuery, limit, offset)
 	if err != nil {
 		return nil, fmt.Errorf("search posts: %w", err)
 	}
@@ -417,7 +423,11 @@ LIMIT ? OFFSET ?;`
 			t := pubAt.Time
 			p.PublishedAt = &t
 		}
-		results = append(results, SearchResult{Post: p, Snippet: snippet})
+		// Escape raw text before injecting <mark> tags to prevent Stored XSS.
+		safeSnippet := html.EscapeString(snippet)
+		safeSnippet = strings.ReplaceAll(safeSnippet, markStart, "<mark>")
+		safeSnippet = strings.ReplaceAll(safeSnippet, markEnd, "</mark>")
+		results = append(results, SearchResult{Post: p, Snippet: safeSnippet})
 	}
 	if err := rows.Err(); err != nil {
 		return nil, fmt.Errorf("iterate search results: %w", err)
@@ -555,8 +565,9 @@ func scanPost(sc rowScanner) (Post, error) {
 	return p, nil
 }
 
-// buildFTSQuery turns arbitrary user input into a safe FTS5 prefix-match query.
+// buildFTSQuery turns arbitrary user input into a safe, bounded FTS5 prefix-match query.
 func buildFTSQuery(raw string) string {
+	const maxTokens = 12
 	var tokens []string
 	var cur strings.Builder
 	for _, r := range raw {
@@ -565,9 +576,12 @@ func buildFTSQuery(raw string) string {
 		} else if cur.Len() > 0 {
 			tokens = append(tokens, `"`+cur.String()+`"*`)
 			cur.Reset()
+			if len(tokens) >= maxTokens {
+				break
+			}
 		}
 	}
-	if cur.Len() > 0 {
+	if cur.Len() > 0 && len(tokens) < maxTokens {
 		tokens = append(tokens, `"`+cur.String()+`"*`)
 	}
 	return strings.Join(tokens, " ")

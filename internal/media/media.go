@@ -25,12 +25,15 @@ import (
 const (
 	DefaultMaxUploadBytes int64 = 10 << 20 // 10 MiB
 	DefaultMaxWidth       int   = 1600
+	MaxImageDimension     int   = 10000
+	MaxImagePixels        int64 = 40_000_000 // 40 MP cap against decompression bombs
 )
 
 var (
 	ErrFileTooLarge    = errors.New("file exceeds maximum allowed size")
 	ErrUnsupportedType = errors.New("unsupported image format")
 	ErrInvalidImage    = errors.New("invalid or corrupted image")
+	ErrImageTooLarge   = errors.New("image dimensions exceed maximum allowed limits")
 )
 
 // Result describes a processed and stored WebP image.
@@ -90,6 +93,17 @@ func (p *Processor) ProcessAndSave(r io.Reader, origFilename string) (Result, er
 		return Result{}, fmt.Errorf("%w: %s", ErrUnsupportedType, mimeType)
 	}
 
+	// Guard against decompression bombs (pixel flood OOM) before full decode.
+	cfg, _, err := image.DecodeConfig(bytes.NewReader(raw))
+	if err != nil {
+		return Result{}, fmt.Errorf("%w: %v", ErrInvalidImage, err)
+	}
+	if cfg.Width <= 0 || cfg.Height <= 0 ||
+		cfg.Width > MaxImageDimension || cfg.Height > MaxImageDimension ||
+		int64(cfg.Width)*int64(cfg.Height) > MaxImagePixels {
+		return Result{}, ErrImageTooLarge
+	}
+
 	img, _, err := image.Decode(bytes.NewReader(raw))
 	if err != nil {
 		return Result{}, fmt.Errorf("%w: %v", ErrInvalidImage, err)
@@ -134,8 +148,12 @@ func (p *Processor) ProcessAndSave(r io.Reader, origFilename string) (Result, er
 
 // DeleteFile removes a stored upload by its relative storagePath safely.
 func (p *Processor) DeleteFile(storagePath string) error {
-	clean := filepath.Clean(filepath.FromSlash(storagePath))
-	if strings.HasPrefix(clean, "..") || filepath.IsAbs(clean) {
+	trimmed := strings.TrimSpace(storagePath)
+	if trimmed == "" {
+		return errors.New("invalid storage path")
+	}
+	clean := filepath.Clean(filepath.FromSlash(trimmed))
+	if clean == "." || clean == ".." || strings.HasPrefix(clean, "..") || filepath.IsAbs(clean) {
 		return errors.New("invalid storage path")
 	}
 	err := os.Remove(filepath.Join(p.uploadsDir, clean))
@@ -163,8 +181,21 @@ func resizeIfNeeded(src image.Image, maxWidth int) image.Image {
 
 func sanitizeFilename(name string) string {
 	base := filepath.Base(strings.TrimSpace(name))
-	if base == "" || base == "." || base == "/" {
+	var b strings.Builder
+	for _, r := range base {
+		if r < 32 || r == 127 {
+			continue
+		}
+		switch r {
+		case '\'', '"', '\\', '`', '[', ']', '(', ')', '<', '>':
+			continue
+		default:
+			b.WriteRune(r)
+		}
+	}
+	cleaned := strings.TrimSpace(b.String())
+	if cleaned == "" || cleaned == "." || cleaned == "/" {
 		return "image.webp"
 	}
-	return base
+	return cleaned
 }

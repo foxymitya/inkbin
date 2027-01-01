@@ -32,7 +32,7 @@
       {{ range .Posts }}
         <div class="post-row">
           <div>
-            <a href="/admin/posts/{{ .ID }}/edit" class="post-row-title">{{ if .Title }}{{ .Title }}{{ else }}(untitled){{ end }}</a>
+            <a href="/admin/posts/{{ .ID }}/edit" class="post-row-title">{{ if .Title }}{{ .Title }}{{ else }}{{ t "admin.posts.untitled" }}{{ end }}</a>
             <div class="post-row-meta">
               <span class="badge badge-{{ .Status }}">
                 {{ if eq .Status "published" }}{{ t "admin.posts.status_published" }}{{ else if eq .Status "scheduled" }}{{ t "admin.posts.status_scheduled" }}{{ else }}{{ t "admin.posts.status_draft" }}{{ end }}
@@ -46,7 +46,9 @@
             {{ if eq .Status "published" }}
               <a href="/{{ .Slug }}" class="btn btn-secondary btn-sm" target="_blank">{{ t "admin.editor.view_live" }}</a>
             {{ end }}
-            <form method="post" action="/admin/posts/{{ .ID }}/delete" style="margin:0" onsubmit="return confirm('{{ t "admin.posts.confirm_delete" }}')">
+            <form method="post" action="/admin/posts/{{ .ID }}/delete" style="margin:0"
+                  data-confirm="{{ t "admin.posts.confirm_delete" }}"
+                  onsubmit="return confirm(this.dataset.confirm)">
               <input type="hidden" name="csrf_token" value="{{ $.CSRFToken }}">
               <button type="submit" class="btn btn-danger btn-sm">{{ t "common.delete" }}</button>
             </form>

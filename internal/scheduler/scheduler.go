@@ -55,9 +55,11 @@ func (s *Scheduler) tick(ctx context.Context) {
 		if ctx.Err() == nil {
 			s.logger.Error("publish scheduled posts failed", "err", err)
 		}
-		return
-	}
-	if n > 0 {
+	} else if n > 0 {
 		s.logger.Info("published scheduled posts", "count", n)
+	}
+
+	if err := s.store.DeleteExpiredSessions(ctx); err != nil && ctx.Err() == nil {
+		s.logger.Error("purge expired sessions failed", "err", err)
 	}
 }

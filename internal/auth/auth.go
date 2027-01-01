@@ -22,6 +22,12 @@ const (
 	saltLen             = 16
 )
 
+// Limit concurrent Argon2id derivations (64 MiB each) to prevent memory exhaustion DoS.
+var argonSem = make(chan struct{}, 4)
+
+// Dummy PHC hash used to equalize login timing when a user does not exist.
+const dummyArgonHash = "$argon2id$v=19$m=65536,t=3,p=2$AAAAAAAAAAAAAAAAAAAAAA$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+
 // HashPassword hashes password using Argon2id and returns a PHC-formatted string.
 func HashPassword(password string) (string, error) {
 	if len(password) < 8 {
@@ -31,6 +37,8 @@ func HashPassword(password string) (string, error) {
 	if _, err := rand.Read(salt); err != nil {
 		return "", fmt.Errorf("generate salt: %w", err)
 	}
+	argonSem <- struct{}{}
+	defer func() { <-argonSem }()
 	hash := argon2.IDKey([]byte(password), salt, argonTime, argonMemory, argonThreads, argonKeyLen)
 	b64Salt := base64.RawStdEncoding.EncodeToString(salt)
 	b64Hash := base64.RawStdEncoding.EncodeToString(hash)
@@ -64,6 +72,9 @@ func VerifyPassword(password, encoded string) (bool, error) {
 			threads = uint8(v)
 		}
 	}
+	if mem == 0 || iterations == 0 || threads == 0 {
+		return false, errors.New("invalid zero argon2 parameter")
+	}
 	salt, err := base64.RawStdEncoding.DecodeString(parts[4])
 	if err != nil {
 		return false, fmt.Errorf("decode salt: %w", err)
@@ -72,8 +83,15 @@ func VerifyPassword(password, encoded string) (bool, error) {
 	if err != nil {
 		return false, fmt.Errorf("decode hash: %w", err)
 	}
+	argonSem <- struct{}{}
+	defer func() { <-argonSem }()
 	actual := argon2.IDKey([]byte(password), salt, iterations, mem, threads, uint32(len(expected)))
 	return subtle.ConstantTimeCompare(actual, expected) == 1, nil
+}
+
+// DummyVerify runs an Argon2id derivation against a dummy hash to prevent user-enumeration timing leaks.
+func DummyVerify(password string) {
+	_, _ = VerifyPassword(password, dummyArgonHash)
 }
 
 // NewToken generates a 32-byte random token and its SHA-256 hex digest.

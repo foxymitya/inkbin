@@ -23,8 +23,14 @@ jobs:
           go-version-file: go.mod
           cache: true
 
-      - name: Run tests & i18n check before release
+      - name: Run format, vet, tests & i18n check before release
         run: |
+          unformatted=$(gofmt -s -l .)
+          if [ -n "$unformatted" ]; then
+            echo "Files not formatted with gofmt -s:"
+            echo "$unformatted"
+            exit 1
+          fi
           go vet ./...
           go test -race -count=1 ./...
           CGO_ENABLED=0 go build -o ./inkbin ./cmd/inkbin

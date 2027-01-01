@@ -15,6 +15,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Bilingual (EN + RU) documentation: `README.md` / `README.ru.md`, `docs/i18n.md` / `docs/i18n.ru.md`, `docs/themes.md` / `docs/themes.ru.md`, and `docs/deploy.md` / `docs/deploy.ru.md`.
 - Unit and integration tests for plugins injection and one-click SQLite backup integrity.
 
+### Security & Fixed
+- Escaped SQLite FTS5 search snippets before injecting `<mark>` tags to prevent Stored XSS in `/search` (`B1`).
+- Replaced inline JS string interpolation in admin Alpine/HTML templates with `data-*` attributes and hardened filename sanitization to prevent expression injection (`B2`, `M7`).
+- Enforced setup step ordering and authenticated session checks on `POST /setup?step=2|3` (`B3`).
+- Added `image.DecodeConfig` dimension and pixel-count caps (10,000px / 40 MP) prior to decoding uploads to prevent decompression-bomb OOM DoS (`B4`).
+- Enforced `http.MaxBytesReader` inside `requireSessionCSRF` before form/multipart parsing (`B5`).
+- Fixed out-of-range page panic on `/tag/{slug}?page=N` (`M1`), removed raw SQL/decoder errors from UI responses (`M2`), added per-IP login rate limiting and bounded Argon2id concurrency with timing equalization (`M3`), disabled directory listing on `/uploads/` and `/theme/static/` (`M4`), validated theme selection and `http`/`https` `blog_url` (`M5`), made OG cache writes atomic (`M6`), added CSP/HSTS headers, periodic expired-session cleanup, and graceful scheduler `WaitGroup` shutdown.
+
 ## [0.0.5] - 2027-01-01
 
 ### Added

@@ -1,5 +1,7 @@
 {{ define "admin_content" -}}
 <div class="editor-shell"
+     data-csrf="{{ .CSRFToken }}"
+     data-upload-failed="{{ t "admin.editor.upload_failed" }}"
      x-data="{
        zen: false,
        tab: 'write',
@@ -8,6 +10,8 @@
        async uploadFiles(files) {
          if (!files || !files.length) return;
          const ta = this.$refs.body;
+         const csrf = this.$el.dataset.csrf;
+         const errMsg = this.$el.dataset.uploadFailed;
          this.uploading = true;
          try {
            for (const file of files) {
@@ -16,7 +20,7 @@
              fd.append('file', file);
              const resp = await fetch('/admin/media/upload', {
                method: 'POST',
-               headers: { 'X-CSRF-Token': '{{ .CSRFToken }}', 'Accept': 'application/json' },
+               headers: { 'X-CSRF-Token': csrf, 'Accept': 'application/json' },
                body: fd
              });
              if (!resp.ok) throw new Error('upload failed');
@@ -28,7 +32,7 @@
              ta.dispatchEvent(new Event('keyup', { bubbles: true }));
            }
          } catch (e) {
-           alert('{{ t "admin.editor.upload_failed" }}');
+           alert(errMsg);
          } finally {
            this.uploading = false;
            this.dragging = false;
@@ -69,9 +73,15 @@
                 hx-post="/admin/preview"
                 hx-include="#post-form"
                 hx-target="#preview-pane">{{ t "admin.editor.tab_preview" }}</button>
-        <button type="button" class="btn btn-secondary btn-sm" @click="zen = !zen" x-text="zen ? '{{ t "admin.editor.zen_exit" }}' : '{{ t "admin.editor.zen_enter" }}'"></button>
+        <button type="button" class="btn btn-secondary btn-sm"
+                data-enter="{{ t "admin.editor.zen_enter" }}"
+                data-exit="{{ t "admin.editor.zen_exit" }}"
+                @click="zen = !zen"
+                x-text="zen ? $el.dataset.exit : $el.dataset.enter"></button>
         <label class="btn btn-secondary btn-sm" style="margin:0;cursor:pointer">
-          <span x-text="uploading ? '{{ t "admin.editor.uploading" }}' : '{{ t "admin.editor.upload_image" }}'"></span>
+          <span data-idle="{{ t "admin.editor.upload_image" }}"
+                data-busy="{{ t "admin.editor.uploading" }}"
+                x-text="uploading ? $el.dataset.busy : $el.dataset.idle"></span>
           <input type="file" accept="image/png,image/jpeg,image/gif,image/webp" multiple style="display:none" @change="uploadFiles($event.target.files); $event.target.value = ''">
         </label>
       </div>

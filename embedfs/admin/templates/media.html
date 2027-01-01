@@ -25,9 +25,14 @@
             <div class="media-meta">{{ .Width }}×{{ .Height }} · {{ .MimeType }}</div>
             <div class="media-actions">
               <button type="button" class="btn btn-secondary btn-sm"
-                      @click="navigator.clipboard.writeText('![{{ .Filename }}](/uploads/{{ .StoragePath }})'); copied = true; setTimeout(() => copied = false, 1500)"
-                      x-text="copied ? '{{ t "admin.media.copied" }}' : '{{ t "admin.media.copy_md" }}'"></button>
-              <form method="post" action="/admin/media/{{ .ID }}/delete" style="margin:0" onsubmit="return confirm('{{ t "admin.media.confirm_delete" }}')">
+                      data-markdown="![{{ .Filename }}](/uploads/{{ .StoragePath }})"
+                      data-label-copy="{{ t "admin.media.copy_md" }}"
+                      data-label-copied="{{ t "admin.media.copied" }}"
+                      @click="navigator.clipboard.writeText($el.dataset.markdown); copied = true; setTimeout(() => copied = false, 1500)"
+                      x-text="copied ? $el.dataset.labelCopied : $el.dataset.labelCopy"></button>
+              <form method="post" action="/admin/media/{{ .ID }}/delete" style="margin:0"
+                    data-confirm="{{ t "admin.media.confirm_delete" }}"
+                    onsubmit="return confirm(this.dataset.confirm)">
                 <input type="hidden" name="csrf_token" value="{{ $.CSRFToken }}">
                 <button type="submit" class="btn btn-danger btn-sm">{{ t "common.delete" }}</button>
               </form>

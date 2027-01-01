@@ -101,7 +101,7 @@ func (r *Renderer) Render(src string, opts Options) (Result, error) {
 		inner := stripSingleParagraph(strings.TrimSpace(noteBuf.String()))
 		id := fmt.Sprintf("sn-%d", i+1)
 		widget := fmt.Sprintf(
-			`<span class="sidenote-wrap"><label for="%s" class="sidenote-number" aria-label="Note %d"></label><input type="checkbox" id="%s" class="sidenote-toggle"><span class="sidenote">%s</span></span>`,
+			`<span class="sidenote-wrap"><label for="%s" class="sidenote-number" aria-label="%d"></label><input type="checkbox" id="%s" class="sidenote-toggle"><span class="sidenote">%s</span></span>`,
 			id, i+1, id, inner,
 		)
 		placeholder := fmt.Sprintf("INKBINSIDENOTE%dEND", i)

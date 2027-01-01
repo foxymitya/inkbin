@@ -149,8 +149,13 @@ func (s *Server) handleLoginPost(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	locale := s.activeLocale(ctx)
 
-	if !s.verifyCSRFCookie(r) {
+	if !s.verifyCSRFCookie(w, r) {
 		http.Error(w, s.i18n.T(locale, "errors.csrf_invalid"), http.StatusForbidden)
+		return
+	}
+
+	if !s.loginLimiter.Allow(clientIP(r)) {
+		http.Error(w, s.i18n.T(locale, "errors.rate_limited"), http.StatusTooManyRequests)
 		return
 	}
 
@@ -174,6 +179,8 @@ func (s *Server) handleLoginPost(w http.ResponseWriter, r *http.Request) {
 
 	user, err := s.store.GetUserByLogin(ctx, login)
 	if err != nil {
+		// Equalize response timing to prevent username enumeration.
+		auth.DummyVerify(password)
 		renderInvalid()
 		return
 	}
@@ -333,7 +340,7 @@ func (s *Server) handleAdminPostSave(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if _, err := store.ValidateSlug(post.Slug); err != nil {
-		renderErr(err.Error())
+		renderErr(s.localizedPostError(locale, err))
 		return
 	}
 
@@ -341,7 +348,7 @@ func (s *Server) handleAdminPostSave(w http.ResponseWriter, r *http.Request) {
 		id, err := s.store.CreatePost(ctx, post, tagNames)
 		if err != nil {
 			s.logger.Error("create post failed", "err", err)
-			renderErr(err.Error())
+			renderErr(s.localizedPostError(locale, err))
 			return
 		}
 		http.Redirect(w, r, fmt.Sprintf("/admin/posts/%d/edit", id), http.StatusSeeOther)
@@ -350,10 +357,23 @@ func (s *Server) handleAdminPostSave(w http.ResponseWriter, r *http.Request) {
 
 	if err := s.store.UpdatePost(ctx, post, tagNames); err != nil {
 		s.logger.Error("update post failed", "id", post.ID, "err", err)
-		renderErr(err.Error())
+		renderErr(s.localizedPostError(locale, err))
 		return
 	}
 	http.Redirect(w, r, fmt.Sprintf("/admin/posts/%d/edit", post.ID), http.StatusSeeOther)
+}
+
+func (s *Server) localizedPostError(locale string, err error) string {
+	switch {
+	case errors.Is(err, store.ErrReservedSlug):
+		return s.i18n.T(locale, "errors.slug_reserved")
+	case errors.Is(err, store.ErrInvalidSlug):
+		return s.i18n.T(locale, "errors.slug_invalid")
+	case strings.Contains(err.Error(), "UNIQUE constraint failed"):
+		return s.i18n.T(locale, "errors.slug_taken")
+	default:
+		return s.i18n.T(locale, "errors.internal")
+	}
 }
 
 func (s *Server) handleAdminPostAutosave(w http.ResponseWriter, r *http.Request) {
@@ -476,7 +496,8 @@ func (s *Server) handleAdminSettingsPost(w http.ResponseWriter, r *http.Request)
 	newLocale := strings.TrimSpace(r.FormValue("locale"))
 	newTheme := strings.TrimSpace(r.FormValue("theme"))
 
-	if blogTitle == "" || blogURL == "" {
+	themes := s.availableThemes()
+	renderSettingsErr := func(errKey string) {
 		base := s.buildAdminBase(ctx, "settings", s.i18n.T(locale, "admin.settings.title"))
 		s.renderAdmin(w, "settings.html", locale, http.StatusBadRequest, adminSettingsData{
 			adminBaseData:   base,
@@ -484,16 +505,33 @@ func (s *Server) handleAdminSettingsPost(w http.ResponseWriter, r *http.Request)
 			BlogURL:         blogURL,
 			Theme:           newTheme,
 			Locales:         s.i18n.Locales(),
-			Themes:          s.availableThemes(),
-			Error:           s.i18n.T(locale, "errors.required_fields"),
+			Themes:          themes,
+			Error:           s.i18n.T(locale, errKey),
 		})
+	}
+
+	if blogTitle == "" || blogURL == "" {
+		renderSettingsErr("errors.required_fields")
+		return
+	}
+	if !isValidHTTPURL(blogURL) {
+		renderSettingsErr("errors.invalid_url")
 		return
 	}
 	if !s.i18n.HasLocale(newLocale) {
-		newLocale = locale
+		renderSettingsErr("errors.invalid_locale")
+		return
 	}
-	if newTheme == "" {
-		newTheme = "default"
+	validTheme := false
+	for _, th := range themes {
+		if th == newTheme {
+			validTheme = true
+			break
+		}
+	}
+	if !validTheme {
+		renderSettingsErr("errors.invalid_theme")
+		return
 	}
 
 	err := s.store.SetSettings(ctx, map[string]string{

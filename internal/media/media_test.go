@@ -2,7 +2,9 @@ package media
 
 import (
 	"bytes"
+	"encoding/binary"
 	"errors"
+	"hash/crc32"
 	"image"
 	"image/color"
 	"image/jpeg"
@@ -108,5 +110,26 @@ func TestProcessAndSaveValidationErrors(t *testing.T) {
 	corruptPNG := []byte{0x89, 'P', 'N', 'G', 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x01, 0x02}
 	if _, err := proc.ProcessAndSave(bytes.NewReader(corruptPNG), "broken.png"); !errors.Is(err, ErrInvalidImage) {
 		t.Fatalf("expected ErrInvalidImage, got %v", err)
+	}
+
+	// B4: Decompression bomb (valid-CRC 20000x20000 PNG IHDR rejected before full decode)
+	ihdr := []byte{
+		'I', 'H', 'D', 'R',
+		0x00, 0x00, 0x4e, 0x20, // width = 20000
+		0x00, 0x00, 0x4e, 0x20, // height = 20000
+		0x08, 0x02, 0x00, 0x00, 0x00,
+	}
+	var bombBuf bytes.Buffer
+	bombBuf.Write([]byte{0x89, 'P', 'N', 'G', 0x0d, 0x0a, 0x1a, 0x0a})
+	_ = binary.Write(&bombBuf, binary.BigEndian, uint32(13))
+	bombBuf.Write(ihdr)
+	_ = binary.Write(&bombBuf, binary.BigEndian, crc32.ChecksumIEEE(ihdr))
+	if _, err := proc.ProcessAndSave(bytes.NewReader(bombBuf.Bytes()), "bomb.png"); !errors.Is(err, ErrImageTooLarge) {
+		t.Fatalf("expected ErrImageTooLarge for pixel bomb, got %v", err)
+	}
+
+	// B2: Filename sanitization strips quotes/parens/brackets
+	if got := sanitizeFilename(`a')+alert(1)+('.png`); strings.ContainsAny(got, `'"\()[]`) {
+		t.Fatalf("expected dangerous chars stripped from filename, got %q", got)
 	}
 }

@@ -31,15 +31,16 @@ const (
 
 // Server wires together HTTP routing, templates, assets, i18n, and storage.
 type Server struct {
-	cfg      config.Config
-	store    *store.Store
-	assets   *assets.Manager
-	i18n     *i18n.Bundle
-	markdown *markdown.Renderer
-	media    *media.Processor
-	og       *ogimage.Generator
-	logger   *slog.Logger
-	mux      *http.ServeMux
+	cfg          config.Config
+	store        *store.Store
+	assets       *assets.Manager
+	i18n         *i18n.Bundle
+	markdown     *markdown.Renderer
+	media        *media.Processor
+	og           *ogimage.Generator
+	loginLimiter *rateLimiter
+	logger       *slog.Logger
+	mux          *http.ServeMux
 }
 
 // New constructs a configured Inkbin HTTP Server.
@@ -52,15 +53,16 @@ func New(cfg config.Config, st *store.Store, am *assets.Manager, bundle *i18n.Bu
 		logger.Error("init ogimage generator failed", "err", err)
 	}
 	s := &Server{
-		cfg:      cfg,
-		store:    st,
-		assets:   am,
-		i18n:     bundle,
-		markdown: markdown.New(),
-		media:    media.NewProcessor(cfg.UploadsDir(), media.DefaultMaxUploadBytes, media.DefaultMaxWidth),
-		og:       ogGen,
-		logger:   logger,
-		mux:      http.NewServeMux(),
+		cfg:          cfg,
+		store:        st,
+		assets:       am,
+		i18n:         bundle,
+		markdown:     markdown.New(),
+		media:        media.NewProcessor(cfg.UploadsDir(), media.DefaultMaxUploadBytes, media.DefaultMaxWidth),
+		og:           ogGen,
+		loginLimiter: newRateLimiter(15, 5*time.Minute),
+		logger:       logger,
+		mux:          http.NewServeMux(),
 	}
 	s.registerRoutes()
 	return s

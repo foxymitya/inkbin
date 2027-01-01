@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"os"
 	"os/signal"
+	"sync"
 	"syscall"
 	"time"
 
@@ -94,8 +95,16 @@ func runServe(args []string) error {
 	}()
 
 	sched := scheduler.New(st, 30*time.Second, logger)
-	go sched.Run(ctx)
+	var wg sync.WaitGroup
+	wg.Add(1)
+	go func() {
+		defer wg.Done()
+		sched.Run(ctx)
+	}()
 
 	srv := server.New(cfg, st, am, bundle, logger)
-	return srv.ListenAndServe(ctx)
+	err = srv.ListenAndServe(ctx)
+	stop()
+	wg.Wait()
+	return err
 }

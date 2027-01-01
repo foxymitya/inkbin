@@ -85,7 +85,7 @@ func (s *Server) handleThemeStatic(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.Header().Set("Cache-Control", "public, max-age=3600")
-	http.StripPrefix("/theme/static/", http.FileServerFS(staticFS)).ServeHTTP(w, r)
+	http.StripPrefix("/theme/static/", http.FileServerFS(noDirFS{base: staticFS})).ServeHTTP(w, r)
 }
 
 func (s *Server) loadPublicBase(ctx context.Context, r *http.Request, activeNav string) (publicBaseData, feeds.SiteMeta, error) {
@@ -320,7 +320,7 @@ func (s *Server) handleTag(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 		return
 	}
-	if total == 0 {
+	if total == 0 || len(posts) == 0 {
 		s.renderNotFound(w, r)
 		return
 	}

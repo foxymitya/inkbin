@@ -20,7 +20,7 @@ Point your domain's `A`/`AAAA` DNS record to your server and run Inkbin with `--
 ./inkbin serve --domain blog.example.com --data /var/lib/inkbin
 ```
 
-Inkbin automatically binds `:80` (ACME HTTP-01 challenge + HTTPS redirect) and `:443` (TLS 1.2+ with automatic Let's Encrypt certificate provisioning and renewal cached in `data/certs/`).
+Inkbin automatically binds `:80` (ACME HTTP-01 challenge + HTTPS redirect) and `:443` (TLS 1.2+ with automatic Let's Encrypt certificate provisioning and renewal cached in `<data-dir>/certs/`).
 
 ## 3. systemd Service (Linux)
 
@@ -54,4 +54,4 @@ blog.example.com {
 
 ## 5. Backups
 
-Click **Download backup (.db)** in `/admin/settings` at any time. Inkbin executes SQLite `VACUUM INTO` to create a consistent hot snapshot without locking readers, streams it to your browser, and cleans up the temporary file automatically. Don't forget to also back up `data/uploads/` if you host images.
+Click **Download backup (.db)** in `/admin/settings` at any time. Inkbin executes SQLite `VACUUM INTO` to create a consistent hot snapshot without locking readers, streams it to your browser, and cleans up the temporary file automatically. Don't forget to also back up `<data-dir>/uploads/` if you host images.

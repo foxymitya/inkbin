@@ -83,7 +83,7 @@ func (s *Server) handleSetupPost(w http.ResponseWriter, r *http.Request) {
 	step := parseStep(r)
 	locale := s.activeLocale(ctx)
 
-	if !s.verifyCSRFCookie(r) {
+	if !s.verifyCSRFCookie(w, r) {
 		http.Error(w, s.i18n.T(locale, "errors.csrf_invalid"), http.StatusForbidden)
 		return
 	}
@@ -115,6 +115,17 @@ func (s *Server) handleSetupPost(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, "/setup?step=2", http.StatusSeeOther)
 
 	case 2:
+		userCount, err := s.store.CountUsers(ctx)
+		if err != nil {
+			s.logger.Error("count users failed", "err", err)
+			http.Error(w, s.i18n.T(locale, "errors.internal"), http.StatusInternalServerError)
+			return
+		}
+		if userCount > 0 {
+			http.Redirect(w, r, "/setup?step=3", http.StatusSeeOther)
+			return
+		}
+
 		username := strings.TrimSpace(r.FormValue("username"))
 		email := strings.TrimSpace(r.FormValue("email"))
 		displayName := strings.TrimSpace(r.FormValue("display_name"))
@@ -181,6 +192,21 @@ func (s *Server) handleSetupPost(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, "/setup?step=3", http.StatusSeeOther)
 
 	case 3:
+		userCount, err := s.store.CountUsers(ctx)
+		if err != nil {
+			s.logger.Error("count users failed", "err", err)
+			http.Error(w, s.i18n.T(locale, "errors.internal"), http.StatusInternalServerError)
+			return
+		}
+		if userCount == 0 {
+			http.Redirect(w, r, "/setup?step=2", http.StatusSeeOther)
+			return
+		}
+		if _, _, ok := s.authenticatedSession(r); !ok {
+			http.Error(w, s.i18n.T(locale, "errors.csrf_invalid"), http.StatusForbidden)
+			return
+		}
+
 		blogTitle := strings.TrimSpace(r.FormValue("blog_title"))
 		blogDesc := strings.TrimSpace(r.FormValue("blog_description"))
 		blogURL := strings.TrimRight(strings.TrimSpace(r.FormValue("blog_url")), "/")
@@ -198,8 +224,21 @@ func (s *Server) handleSetupPost(w http.ResponseWriter, r *http.Request) {
 			})
 			return
 		}
+		if !isValidHTTPURL(blogURL) {
+			s.renderTemplate(w, s.assets.Admin, "templates/setup.html", locale, http.StatusBadRequest, setupViewData{
+				Locale:          locale,
+				Step:            3,
+				Locales:         s.i18n.Locales(),
+				CSRFToken:       csrfToken,
+				Error:           s.i18n.T(locale, "errors.invalid_url"),
+				BlogTitle:       blogTitle,
+				BlogDescription: blogDesc,
+				BlogURL:         blogURL,
+			})
+			return
+		}
 
-		err := s.store.SetSettings(ctx, map[string]string{
+		err = s.store.SetSettings(ctx, map[string]string{
 			store.SettingBlogTitle:       blogTitle,
 			store.SettingBlogDescription: blogDesc,
 			store.SettingBlogURL:         blogURL,

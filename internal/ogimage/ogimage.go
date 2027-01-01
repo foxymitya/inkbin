@@ -97,7 +97,19 @@ func (g *Generator) RenderOrCached(c Card) ([]byte, error) {
 
 	if g.cacheDir != "" {
 		if err := os.MkdirAll(g.cacheDir, 0o755); err == nil {
-			_ = os.WriteFile(cachePath, pngBytes, 0o644)
+			// Write atomically via temp file + rename so concurrent readers never see partial PNGs.
+			if tmp, err := os.CreateTemp(g.cacheDir, "og-*.tmp"); err == nil {
+				tmpName := tmp.Name()
+				_, wErr := tmp.Write(pngBytes)
+				cErr := tmp.Close()
+				if wErr == nil && cErr == nil {
+					if rErr := os.Rename(tmpName, cachePath); rErr != nil {
+						_ = os.Remove(tmpName)
+					}
+				} else {
+					_ = os.Remove(tmpName)
+				}
+			}
 		}
 	}
 	return pngBytes, nil
