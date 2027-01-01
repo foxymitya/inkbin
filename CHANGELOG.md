@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.1] - 2027-01-01
+
+### Added
+- Official project homepage links (`https://mitya.su/en/inkbin` and `https://mitya.su/inkbin`) in CLI (`inkbin version`), RSS 2.0 `<generator>`, default theme `<meta name="generator">` and locale-aware footer, `theme.json`, and bilingual READMEs.
+- Open-source community health files: GitHub Issue forms (`bug_report.yml`, `feature_request.yml`, `config.yml`), `PULL_REQUEST_TEMPLATE.md`, `CONTRIBUTING.md`, and `SECURITY.md`.
+- Automated release notes extraction from `CHANGELOG.md` in `.github/workflows/release.yml`.
+
 ## [0.1.0] - 2027-01-01
 
 ### Added

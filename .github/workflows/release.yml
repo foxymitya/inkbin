@@ -66,9 +66,26 @@ jobs:
           (cd dist && sha256sum inkbin-* > SHA256SUMS.txt)
           ls -lh dist/
 
+      - name: Extract release notes from CHANGELOG.md
+        env:
+          VERSION: ${{ github.ref_name }}
+        run: |
+          VER="${VERSION#v}"
+          awk -v ver="$VER" '
+            $0 ~ "^## \\[" ver "\\]" { in_sec = 1; next }
+            in_sec && /^## \[/ { exit }
+            in_sec { print }
+          ' CHANGELOG.md > release_notes.md
+          if [ ! -s release_notes.md ]; then
+            echo "Release ${VERSION}" > release_notes.md
+          fi
+          cat release_notes.md
+
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
+          name: Inkbin ${{ github.ref_name }}
+          body_path: release_notes.md
           generate_release_notes: true
           prerelease: ${{ contains(github.ref_name, '-') }}
           files: dist/*
