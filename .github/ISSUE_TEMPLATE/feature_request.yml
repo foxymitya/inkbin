@@ -1,0 +1,28 @@
+name: Feature Request
+description: Suggest an enhancement or new capability for Inkbin
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Inkbin aims to stay minimalist, fast, and compiled into a **single static binary (`CGO_ENABLED=0`)** with no heavy ORM or SPA frameworks. Please keep this philosophy in mind when proposing features.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What problem does this solve for self-hosted personal blogs?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Describe how you envision this working.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Could this be solved via a custom theme (`./themes/`) or plugin (`./plugins/`)?

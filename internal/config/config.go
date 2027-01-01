@@ -8,6 +8,12 @@ import (
 // Version is set at build time via -ldflags.
 var Version = "dev"
 
+// Official project homepages (English and Russian).
+const (
+	ProjectURL   = "https://mitya.su/en/inkbin"
+	ProjectURLRU = "https://mitya.su/inkbin"
+)
+
 // Config holds runtime configuration for Inkbin.
 type Config struct {
 	Addr       string

@@ -5,7 +5,7 @@
 <h3 align="center">Минималистичный, сверхбыстрый self-hosted движок для личного блогинга на чистом Go</h3>
 
 <p align="center">
-  <a href="README.md">🇬🇧 English</a> · <strong>🇷🇺 Русский</strong>
+  <a href="README.md">🇬🇧 English</a> · <strong>🇷🇺 Русский</strong> · <a href="https://mitya.su/inkbin">Страница проекта</a>
 </p>
 
 <p align="center">

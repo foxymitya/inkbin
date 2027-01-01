@@ -4,6 +4,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="generator" content="Inkbin">
   <title>{{ if .PageTitle }}{{ .PageTitle }} — {{ end }}{{ .BlogTitle }}</title>
   {{ if .MetaDescription }}<meta name="description" content="{{ .MetaDescription }}">{{ end }}
   <meta property="og:site_name" content="{{ .BlogTitle }}">
@@ -47,7 +48,7 @@
     </main>
 
     <footer class="site-footer">
-      <span>{{ t "theme.powered_by" }}</span>
+      <a href="{{ if eq .Locale "ru" }}https://mitya.su/inkbin{{ else }}https://mitya.su/en/inkbin{{ end }}" rel="noopener">{{ t "theme.powered_by" }}</a>
       <div class="footer-links">
         <a href="/rss.xml">{{ t "theme.rss" }}</a>
         <a href="/feed.json">{{ t "theme.json_feed" }}</a>

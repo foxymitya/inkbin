@@ -5,7 +5,7 @@
 <h3 align="center">Minimalist, ultra-fast self-hosted personal blogging engine in pure Go</h3>
 
 <p align="center">
-  <strong>🇬🇧 English</strong> · <a href="README.ru.md">🇷🇺 Русский</a>
+  <strong>🇬🇧 English</strong> · <a href="README.ru.md">🇷🇺 Русский</a> · <a href="https://mitya.su/en/inkbin">Project Page</a>
 </p>
 
 <p align="center">

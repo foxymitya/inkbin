@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Inkbin Project Page (English)
+    url: https://mitya.su/en/inkbin
+    about: Overview, screenshots, and release highlights.
+  - name: Страница проекта Inkbin (Русский)
+    url: https://mitya.su/inkbin
+    about: Описание проекта, скриншоты и релизы на русском языке.

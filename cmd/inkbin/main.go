@@ -30,7 +30,7 @@ func run(args []string) error {
 	if len(args) > 0 {
 		switch args[0] {
 		case "version":
-			fmt.Printf("inkbin %s\n", config.Version)
+			fmt.Printf("inkbin %s (%s)\n", config.Version, config.ProjectURL)
 			return nil
 		case "i18n":
 			return runI18n(args[1:])

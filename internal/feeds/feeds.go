@@ -9,6 +9,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/foxymitya/inkbin/internal/config"
 	"github.com/foxymitya/inkbin/internal/store"
 )
 
@@ -44,6 +45,7 @@ type rssChannel struct {
 	Link          string     `xml:"link"`
 	Description   string     `xml:"description"`
 	Language      string     `xml:"language,omitempty"`
+	Generator     string     `xml:"generator,omitempty"`
 	LastBuildDate string     `xml:"lastBuildDate,omitempty"`
 	AtomLink      rssAtomRef `xml:"atom:link"`
 	Items         []rssItem  `xml:"item"`
@@ -110,6 +112,7 @@ func BuildRSS(meta SiteMeta, posts []store.Post) ([]byte, error) {
 			Link:        base + "/",
 			Description: meta.Description,
 			Language:    meta.Locale,
+			Generator:   fmt.Sprintf("Inkbin (%s)", config.ProjectURL),
 			AtomLink: rssAtomRef{
 				Href: base + "/rss.xml",
 				Rel:  "self",
