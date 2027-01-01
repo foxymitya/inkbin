@@ -1,0 +1,43 @@
+{{ define "admin_content" -}}
+<main class="container">
+  <div class="page-bar">
+    <h1>{{ t "admin.media.title" }}</h1>
+    <form method="post" action="/admin/media/upload" enctype="multipart/form-data" style="display:flex;gap:0.5rem;align-items:center;margin:0">
+      <input type="hidden" name="csrf_token" value="{{ .CSRFToken }}">
+      <input type="file" name="file" accept="image/png,image/jpeg,image/gif,image/webp" required style="width:auto">
+      <button type="submit" class="btn btn-primary btn-sm">{{ t "admin.media.upload_btn" }}</button>
+    </form>
+  </div>
+
+  {{ if .Error }}
+    <div class="alert">{{ .Error }}</div>
+  {{ end }}
+
+  {{ if .Items }}
+    <div class="media-grid">
+      {{ range .Items }}
+        <div class="media-card" x-data="{ copied: false }">
+          <a href="/uploads/{{ .StoragePath }}" target="_blank" class="media-thumb-wrap">
+            <img src="/uploads/{{ .StoragePath }}" alt="{{ .Filename }}" loading="lazy">
+          </a>
+          <div class="media-info">
+            <div class="media-name" title="{{ .Filename }}">{{ .Filename }}</div>
+            <div class="media-meta">{{ .Width }}×{{ .Height }} · {{ .MimeType }}</div>
+            <div class="media-actions">
+              <button type="button" class="btn btn-secondary btn-sm"
+                      @click="navigator.clipboard.writeText('![{{ .Filename }}](/uploads/{{ .StoragePath }})'); copied = true; setTimeout(() => copied = false, 1500)"
+                      x-text="copied ? '{{ t "admin.media.copied" }}' : '{{ t "admin.media.copy_md" }}'"></button>
+              <form method="post" action="/admin/media/{{ .ID }}/delete" style="margin:0" onsubmit="return confirm('{{ t "admin.media.confirm_delete" }}')">
+                <input type="hidden" name="csrf_token" value="{{ $.CSRFToken }}">
+                <button type="submit" class="btn btn-danger btn-sm">{{ t "common.delete" }}</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      {{ end }}
+    </div>
+  {{ else }}
+    <p class="subtitle">{{ t "admin.media.empty" }}</p>
+  {{ end }}
+</main>
+{{- end }}

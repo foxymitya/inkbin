@@ -24,6 +24,9 @@ type publicBaseData struct {
 	BlogDescription string
 	PageTitle       string
 	MetaDescription string
+	CanonicalURL    string
+	OGType          string
+	OGImageURL      string
 	ActiveNav       string
 	NavPages        []store.Post
 }
@@ -117,6 +120,9 @@ func (s *Server) loadPublicBase(ctx context.Context, r *http.Request, activeNav 
 		BlogTitle:       blogTitle,
 		BlogDescription: blogDesc,
 		MetaDescription: blogDesc,
+		CanonicalURL:    blogURL + "/",
+		OGType:          "website",
+		OGImageURL:      blogURL + "/og/default.png",
 		ActiveNav:       activeNav,
 		NavPages:        navPages,
 	}
@@ -267,13 +273,18 @@ func (s *Server) handlePostOrPage(w http.ResponseWriter, r *http.Request) {
 		view = "page.html"
 	}
 
-	base, _, err := s.loadPublicBase(ctx, r, activeNav)
+	base, meta, err := s.loadPublicBase(ctx, r, activeNav)
 	if err != nil {
 		s.logger.Error("load public base failed", "err", err)
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 		return
 	}
 	base.PageTitle = post.Title
+	base.CanonicalURL = strings.TrimRight(meta.BaseURL, "/") + "/" + post.Slug
+	base.OGImageURL = strings.TrimRight(meta.BaseURL, "/") + "/og/" + post.Slug + ".png"
+	if post.Kind == store.KindPost {
+		base.OGType = "article"
+	}
 	if post.Excerpt != "" {
 		base.MetaDescription = post.Excerpt
 	}

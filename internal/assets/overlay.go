@@ -137,6 +137,7 @@ func (o *OverlayFS) Stat(name string) (fs.FileInfo, error) {
 // Manager provides unified access to layered Inkbin assets.
 type Manager struct {
 	Admin   fs.FS
+	Fonts   fs.FS
 	Lang    *OverlayFS
 	Themes  *OverlayFS
 	Plugins *OverlayFS
@@ -146,6 +147,7 @@ type Manager struct {
 func NewManager(workDir string) *Manager {
 	return &Manager{
 		Admin:   embedfs.Admin(),
+		Fonts:   embedfs.Fonts(),
 		Lang:    NewOverlayFS(filepath.Join(workDir, "lang"), embedfs.Lang()),
 		Themes:  NewOverlayFS(filepath.Join(workDir, "themes"), embedfs.Themes()),
 		Plugins: NewOverlayFS(filepath.Join(workDir, "plugins"), nil),

@@ -14,6 +14,8 @@ import (
 	"github.com/foxymitya/inkbin/internal/config"
 	"github.com/foxymitya/inkbin/internal/i18n"
 	"github.com/foxymitya/inkbin/internal/markdown"
+	"github.com/foxymitya/inkbin/internal/media"
+	"github.com/foxymitya/inkbin/internal/ogimage"
 	"github.com/foxymitya/inkbin/internal/store"
 )
 
@@ -30,6 +32,8 @@ type Server struct {
 	assets   *assets.Manager
 	i18n     *i18n.Bundle
 	markdown *markdown.Renderer
+	media    *media.Processor
+	og       *ogimage.Generator
 	logger   *slog.Logger
 	mux      *http.ServeMux
 }
@@ -39,12 +43,18 @@ func New(cfg config.Config, st *store.Store, am *assets.Manager, bundle *i18n.Bu
 	if logger == nil {
 		logger = slog.Default()
 	}
+	ogGen, err := ogimage.NewGenerator(am.Fonts, cfg.OGCacheDir())
+	if err != nil {
+		logger.Error("init ogimage generator failed", "err", err)
+	}
 	s := &Server{
 		cfg:      cfg,
 		store:    st,
 		assets:   am,
 		i18n:     bundle,
 		markdown: markdown.New(),
+		media:    media.NewProcessor(cfg.UploadsDir(), media.DefaultMaxUploadBytes, media.DefaultMaxWidth),
+		og:       ogGen,
 		logger:   logger,
 		mux:      http.NewServeMux(),
 	}
@@ -84,8 +94,15 @@ func (s *Server) registerRoutes() {
 	s.mux.HandleFunc("POST /admin/posts/autosave", s.requireAuth(s.requireSessionCSRF(s.handleAdminPostAutosave)))
 	s.mux.HandleFunc("POST /admin/posts/{id}/delete", s.requireAuth(s.requireSessionCSRF(s.handleAdminPostDelete)))
 	s.mux.HandleFunc("POST /admin/preview", s.requireAuth(s.requireSessionCSRF(s.handleAdminPreview)))
+	s.mux.HandleFunc("GET /admin/media", s.requireAuth(s.handleAdminMediaList))
+	s.mux.HandleFunc("POST /admin/media/upload", s.requireAuth(s.requireSessionCSRF(s.handleAdminMediaUpload)))
+	s.mux.HandleFunc("POST /admin/media/{id}/delete", s.requireAuth(s.requireSessionCSRF(s.handleAdminMediaDelete)))
 	s.mux.HandleFunc("GET /admin/settings", s.requireAuth(s.handleAdminSettingsGet))
 	s.mux.HandleFunc("POST /admin/settings", s.requireAuth(s.requireSessionCSRF(s.handleAdminSettingsPost)))
+
+	// Public uploads & OpenGraph images
+	s.mux.HandleFunc("GET /uploads/", s.handleUploadsStatic)
+	s.mux.HandleFunc("GET /og/{file}", s.handleOGImage)
 
 	// Public theme static assets
 	s.mux.HandleFunc("GET /theme/static/", s.handleThemeStatic)

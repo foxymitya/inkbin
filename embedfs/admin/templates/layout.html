@@ -16,6 +16,7 @@
       <nav class="admin-nav">
         <a href="/admin/posts" {{ if eq .ActiveNav "posts" }}aria-current="page"{{ end }}>{{ t "admin.nav.posts" }}</a>
         <a href="/admin/posts?kind=page" {{ if eq .ActiveNav "pages" }}aria-current="page"{{ end }}>{{ t "admin.nav.pages" }}</a>
+        <a href="/admin/media" {{ if eq .ActiveNav "media" }}aria-current="page"{{ end }}>{{ t "admin.nav.media" }}</a>
         <a href="/admin/settings" {{ if eq .ActiveNav "settings" }}aria-current="page"{{ end }}>{{ t "admin.nav.settings" }}</a>
       </nav>
     </div>

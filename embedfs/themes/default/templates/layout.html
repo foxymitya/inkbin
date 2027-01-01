@@ -6,6 +6,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ if .PageTitle }}{{ .PageTitle }} — {{ end }}{{ .BlogTitle }}</title>
   {{ if .MetaDescription }}<meta name="description" content="{{ .MetaDescription }}">{{ end }}
+  <meta property="og:site_name" content="{{ .BlogTitle }}">
+  <meta property="og:type" content="{{ if .OGType }}{{ .OGType }}{{ else }}website{{ end }}">
+  <meta property="og:title" content="{{ if .PageTitle }}{{ .PageTitle }}{{ else }}{{ .BlogTitle }}{{ end }}">
+  {{ if .MetaDescription }}<meta property="og:description" content="{{ .MetaDescription }}">{{ end }}
+  {{ if .CanonicalURL }}<meta property="og:url" content="{{ .CanonicalURL }}">{{ end }}
+  {{ if .OGImageURL }}
+  <meta property="og:image" content="{{ .OGImageURL }}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{ if .PageTitle }}{{ .PageTitle }}{{ else }}{{ .BlogTitle }}{{ end }}">
+  {{ if .MetaDescription }}<meta name="twitter:description" content="{{ .MetaDescription }}">{{ end }}
+  <meta name="twitter:image" content="{{ .OGImageURL }}">
+  {{ end }}
   <link rel="alternate" type="application/rss+xml" title="{{ .BlogTitle }} (RSS)" href="/rss.xml">
   <link rel="alternate" type="application/feed+json" title="{{ .BlogTitle }} (JSON Feed)" href="/feed.json">
   <link rel="stylesheet" href="/theme/static/style.css">

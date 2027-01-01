@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.0.5] - 2027-01-01
+
+### Added
+- Pure-Go media pipeline (`internal/media`, `internal/store/media.go`, `CGO_ENABLED=0`): validates magic bytes (PNG/JPEG/GIF/WebP) and size limits, resizes oversized images proportionally (`CatmullRom`), encodes to WebP (`nativewebp`, stripping EXIF/polyglots), stores in `data/uploads/YYYY/MM/<hash>.webp`, and serves via `/uploads/` with immutable cache headers.
+- Admin media library (`/admin/media`, `POST /admin/media/upload`, `POST /admin/media/{id}/delete`) plus drag-and-drop, clipboard paste, and file-picker image upload directly inside the Zen editor with automatic Markdown insertion.
+- Pure-Go OpenGraph PNG generator (`internal/ogimage`) using embedded SIL OFL PT Sans fonts (`embedfs/fonts/`): renders 1200×630 cards with Cyrillic/Latin word wrapping, blog branding, and date/reading-time metadata at `/og/{slug}.png` and `/og/default.png` with content-hashed disk caching in `data/og-cache/` and `ETag` `304` support.
+- OpenGraph (`og:title`, `og:description`, `og:type`, `og:url`, `og:image`) and Twitter Card (`summary_large_image`) meta tags in the default theme layout.
+- Unit and HTTP integration tests for media processing/validation, OG image generation/caching, and upload/OG routes.
+
 ## [0.0.4] - 2027-01-01
 
 ### Added

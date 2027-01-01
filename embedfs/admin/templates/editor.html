@@ -1,6 +1,55 @@
 {{ define "admin_content" -}}
 <div class="editor-shell"
-     x-data="{ zen: false, tab: 'write' }"
+     x-data="{
+       zen: false,
+       tab: 'write',
+       dragging: false,
+       uploading: false,
+       async uploadFiles(files) {
+         if (!files || !files.length) return;
+         const ta = this.$refs.body;
+         this.uploading = true;
+         try {
+           for (const file of files) {
+             if (!file.type.startsWith('image/')) continue;
+             const fd = new FormData();
+             fd.append('file', file);
+             const resp = await fetch('/admin/media/upload', {
+               method: 'POST',
+               headers: { 'X-CSRF-Token': '{{ .CSRFToken }}', 'Accept': 'application/json' },
+               body: fd
+             });
+             if (!resp.ok) throw new Error('upload failed');
+             const data = await resp.json();
+             const start = ta.selectionStart || ta.value.length;
+             const end = ta.selectionEnd || ta.value.length;
+             const snippet = '\n' + data.markdown + '\n';
+             ta.value = ta.value.slice(0, start) + snippet + ta.value.slice(end);
+             ta.dispatchEvent(new Event('keyup', { bubbles: true }));
+           }
+         } catch (e) {
+           alert('{{ t "admin.editor.upload_failed" }}');
+         } finally {
+           this.uploading = false;
+           this.dragging = false;
+         }
+       },
+       handlePaste(e) {
+         const items = e.clipboardData && e.clipboardData.items;
+         if (!items) return;
+         const imgs = [];
+         for (const it of items) {
+           if (it.type && it.type.startsWith('image/')) {
+             const f = it.getAsFile();
+             if (f) imgs.push(f);
+           }
+         }
+         if (imgs.length) {
+           e.preventDefault();
+           this.uploadFiles(imgs);
+         }
+       }
+     }"
      x-effect="document.body.classList.toggle('zen-active', zen)"
      @keydown.escape.window="zen = false">
 
@@ -21,6 +70,10 @@
                 hx-include="#post-form"
                 hx-target="#preview-pane">{{ t "admin.editor.tab_preview" }}</button>
         <button type="button" class="btn btn-secondary btn-sm" @click="zen = !zen" x-text="zen ? '{{ t "admin.editor.zen_exit" }}' : '{{ t "admin.editor.zen_enter" }}'"></button>
+        <label class="btn btn-secondary btn-sm" style="margin:0;cursor:pointer">
+          <span x-text="uploading ? '{{ t "admin.editor.uploading" }}' : '{{ t "admin.editor.upload_image" }}'"></span>
+          <input type="file" accept="image/png,image/jpeg,image/gif,image/webp" multiple style="display:none" @change="uploadFiles($event.target.files); $event.target.value = ''">
+        </label>
       </div>
 
       <div style="display:flex;align-items:center;gap:0.75rem">
@@ -45,10 +98,16 @@
                hx-target="#autosave-status"
                required>
 
-        <div x-show="tab === 'write'">
+        <div x-show="tab === 'write'"
+             :class="dragging ? 'drop-active' : ''"
+             @dragover.prevent="dragging = true"
+             @dragleave.prevent="dragging = false"
+             @drop.prevent="uploadFiles($event.dataTransfer.files)">
           <textarea class="editor-body-input"
+                    x-ref="body"
                     name="body_md"
                     placeholder="{{ t "admin.editor.body_placeholder" }}"
+                    @paste="handlePaste($event)"
                     hx-post="/admin/posts/autosave"
                     hx-trigger="keyup changed delay:2s"
                     hx-include="#post-form"
